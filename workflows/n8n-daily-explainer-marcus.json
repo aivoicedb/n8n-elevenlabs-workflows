@@ -1,5 +1,5 @@
 {
-  "name": "AIVoiceDB — Daily Tech & Finance Explainer Audio Pipeline (Marcus, v4)",
+  "name": "AIVoiceDB — Daily RSS-to-Audio Tech & Finance Briefing (Marcus, v4)",
   "nodes": [
     {
       "parameters": {
@@ -13,42 +13,30 @@
         }
       },
       "id": "c3d4e5f6-3001-4000-8000-000000000001",
-      "name": "Daily Schedule Trigger",
+      "name": "Daily Briefing Schedule",
       "type": "n8n-nodes-base.scheduleTrigger",
       "typeVersion": 1.2,
-      "position": [220, 300]
+      "position": [180, 320]
     },
     {
       "parameters": {
-        "assignments": {
-          "assignments": [
-            {
-              "id": "explainer-script",
-              "name": "script",
-              "value": "Here is your three-minute morning brief on today's AI infrastructure news, stripped of hype and focused on what actually ships.",
-              "type": "string"
-            },
-            {
-              "id": "voice-id",
-              "name": "voice_id",
-              "value": "={{ $env.ELEVENLABS_VOICE_ID || 'egdQA558M1sKeWXK6DIf' }}",
-              "type": "string"
-            },
-            {
-              "id": "model-id",
-              "name": "model_id",
-              "value": "eleven_v4",
-              "type": "string"
-            }
-          ]
-        },
-        "options": {}
+        "url": "={{ $env.BRIEFING_RSS_URL || 'https://hnrss.org/frontpage?count=5' }}"
       },
       "id": "c3d4e5f6-3001-4000-8000-000000000002",
-      "name": "Format Daily Brief Script",
-      "type": "n8n-nodes-base.set",
-      "typeVersion": 3.4,
-      "position": [460, 300]
+      "name": "Fetch Top Tech RSS Headlines",
+      "type": "n8n-nodes-base.rssFeedRead",
+      "typeVersion": 1.1,
+      "position": [420, 320]
+    },
+    {
+      "parameters": {
+        "jsCode": "const items = $input.all().slice(0, 3);\nconst dateLabel = new Date().toLocaleDateString('en-US', { month: 'long', day: 'numeric' });\nconst headlines = items.map((item, idx) => {\n  const title = String(item.json.title || '').replace(/<[^>]+>/g, '').replace(/\\s+/g, ' ').trim();\n  return `Story ${idx + 1}: ${title}.`;\n});\n\nconst script = [\n  `Good morning. Here is your ${dateLabel} tech briefing in under sixty seconds.`,\n  ...headlines,\n  'That is your daily wrap. Links are in your feed.'\n].join(' ').slice(0, 1200);\n\nconst wordCount = script.split(/\\s+/).length;\nconst estimatedSeconds = Math.round((wordCount / 206) * 60);\nconst voiceId = String($env.ELEVENLABS_VOICE_ID || 'egdQA558M1sKeWXK6DIf').trim();\n\nreturn [{\n  json: {\n    date: dateLabel,\n    story_count: headlines.length,\n    word_count: wordCount,\n    estimated_seconds: estimatedSeconds,\n    script,\n    voice_id: voiceId,\n    model_id: 'eleven_v4',\n  }\n}];"
+      },
+      "id": "c3d4e5f6-3001-4000-8000-000000000003",
+      "name": "Compile Spoken Broadcast Script",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [660, 320]
     },
     {
       "parameters": {
@@ -83,42 +71,53 @@
           }
         }
       },
-      "id": "c3d4e5f6-3001-4000-8000-000000000003",
-      "name": "ElevenLabs v4 — Marcus (206 WPM HQ Explainer)",
+      "id": "c3d4e5f6-3001-4000-8000-000000000004",
+      "name": "ElevenLabs v4 — Marcus (206 WPM HQ)",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
-      "position": [720, 300]
+      "position": [920, 320]
     },
     {
       "parameters": {
-        "content": "## Daily Tech / Finance Explainer Pipeline (Dec-31 Safe)\n- **Featured Paid Voice Library ID:** Marcus (`egdQA558M1sKeWXK6DIf`, 206 WPM HQ)\n- **Official Free-Tier Infinity Fallback:** Caleb (`AaOhDHYJ1XLZk74lXhdE`, replaces retiring Chris `iP95p4xoKVk53GoZ742B`)\n- **Tip:** Swap the Set node for an RSS Feed + LLM summarizer node to publish daily audio briefs or HeyGen avatar videos.\n- **Audition:** https://aivoicedb.com/voices/marcus",
-        "height": 220,
-        "width": 460
+        "content": "## Daily RSS-to-Audio Tech / Finance Briefing (Dec-31 Safe)\n1. Set `ELEVENLABS_API_KEY` (and optional `BRIEFING_RSS_URL` for your niche feed).\n2. Fetches the top 3 headlines daily, builds a clean spoken script capped at 1,200 chars, and outputs a broadcast-ready MP3.\n3. Connect Slack, Telegram, Google Drive, or HeyGen after the TTS node to publish automatically.\n\n**Voice IDs (Zero Retiring Defaults):**\n- **Featured Paid Voice Library Pick:** Marcus (`egdQA558M1sKeWXK6DIf`, 206 WPM HQ)\n- **Official Free-Tier Infinity Fallback:** Caleb (`AaOhDHYJ1XLZk74lXhdE`, replaces retiring Chris `iP95p4xoKVk53GoZ742B`) — set `ELEVENLABS_VOICE_ID=AaOhDHYJ1XLZk74lXhdE`\n- **Audition:** https://aivoicedb.com/voices/marcus",
+        "height": 270,
+        "width": 540
       },
-      "id": "c3d4e5f6-3001-4000-8000-000000000004",
-      "name": "Setup Notes",
+      "id": "c3d4e5f6-3001-4000-8000-000000000005",
+      "name": "Setup & Dec-31 Notes",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
-      "position": [220, 40]
+      "position": [180, 10]
     }
   ],
   "connections": {
-    "Daily Schedule Trigger": {
+    "Daily Briefing Schedule": {
       "main": [
         [
           {
-            "node": "Format Daily Brief Script",
+            "node": "Fetch Top Tech RSS Headlines",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Format Daily Brief Script": {
+    "Fetch Top Tech RSS Headlines": {
       "main": [
         [
           {
-            "node": "ElevenLabs v4 — Marcus (206 WPM HQ Explainer)",
+            "node": "Compile Spoken Broadcast Script",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Compile Spoken Broadcast Script": {
+      "main": [
+        [
+          {
+            "node": "ElevenLabs v4 — Marcus (206 WPM HQ)",
             "type": "main",
             "index": 0
           }
@@ -136,7 +135,7 @@
   },
   "tags": [
     { "name": "elevenlabs" },
-    { "name": "explainer" },
-    { "name": "automation" }
+    { "name": "rss" },
+    { "name": "explainer" }
   ]
 }

@@ -1,0 +1,96 @@
+{
+  "kit": "AIVoiceDB — Viral Shorts, TikTok & Reels Audio + WPM Pacing Kit (Dec-31 Safe)",
+  "version": "1.0.0",
+  "source": "https://aivoicedb.com/templates#viral-shorts-audio-kit",
+  "wpmCalculator": "https://aivoicedb.com/tools/wpm-calculator",
+  "voices": [
+    {
+      "role": "Fast-Paced Hook & Retention Lead (Replaces Liam / Will / Adam)",
+      "name": "Tim Hook",
+      "voice_id": "apOzcbHULxCnvWfHPd41",
+      "measured_wpm": 215,
+      "model_id": "eleven_v4",
+      "voice_settings": {
+        "stability": 0.42,
+        "similarity_boost": 0.8,
+        "style": 0.35,
+        "speed": 1.0
+      },
+      "word_count_targets": {
+        "15s": 54,
+        "30s": 107,
+        "45s": 161,
+        "58s": 208
+      },
+      "free_tier_infinity_fallback": {
+        "name": "Lawrence - Bright and Informative",
+        "voice_id": "ktkP7Nsj67dw2zcplQYt"
+      },
+      "share_url": "https://elevenlabs.io/app/voice-library?voiceId=apOzcbHULxCnvWfHPd41"
+    },
+    {
+      "role": "Daily Tech / Finance / SaaS Explainer (Replaces Eric / Chris / Daniel)",
+      "name": "Marcus",
+      "voice_id": "egdQA558M1sKeWXK6DIf",
+      "measured_wpm": 206,
+      "model_id": "eleven_v4",
+      "voice_settings": {
+        "stability": 0.5,
+        "similarity_boost": 0.78,
+        "style": 0.25,
+        "speed": 1.0
+      },
+      "word_count_targets": {
+        "15s": 51,
+        "30s": 103,
+        "45s": 154,
+        "58s": 199
+      },
+      "free_tier_infinity_fallback": {
+        "name": "Caleb - Trusted Guide",
+        "voice_id": "AaOhDHYJ1XLZk74lXhdE"
+      },
+      "share_url": "https://elevenlabs.io/app/voice-library?voiceId=egdQA558M1sKeWXK6DIf"
+    },
+    {
+      "role": "Comedy, Trivia & Gaming Commentary (Replaces Harry)",
+      "name": "Nathan",
+      "voice_id": "g2W4HAjKvdW93AmsjsOx",
+      "measured_wpm": 169,
+      "model_id": "eleven_v3",
+      "voice_settings": {
+        "stability": 0.35,
+        "similarity_boost": 0.78,
+        "style": 0.45,
+        "speed": 1.0
+      },
+      "word_count_targets": {
+        "15s": 42,
+        "30s": 84,
+        "45s": 127,
+        "58s": 163
+      },
+      "free_tier_infinity_fallback": {
+        "name": "Kaelen - Crisp Energetic Gamer",
+        "voice_id": "10NkTYmU7tSz3Kkl3Lex"
+      },
+      "share_url": "https://elevenlabs.io/app/voice-library?voiceId=g2W4HAjKvdW93AmsjsOx"
+    }
+  ],
+  "editor_audio_chain": {
+    "target_loudness_lufs": -14,
+    "true_peak_dbtp": -1.0,
+    "music_bed_ducking_db": -22,
+    "capcut_quick_settings": [
+      "Enable Normalize Loudness (-14 LUFS) on the voiceover track",
+      "Keep background music between -24 dB and -20 dB beneath speech",
+      "Trim pauses longer than 0.25s in the first 3 seconds for stronger Shorts retention"
+    ],
+    "eq_starting_point": {
+      "high_pass_hz": 80,
+      "mud_cut_db": "-2 dB at 280 Hz (Q 1.4)",
+      "presence_boost_db": "+2 dB at 3.5 kHz (Q 1.0)",
+      "de_esser": "Light reduction around 6-7 kHz only if sibilant"
+    }
+  }
+}

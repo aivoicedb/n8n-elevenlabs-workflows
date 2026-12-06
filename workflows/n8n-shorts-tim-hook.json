@@ -1,45 +1,57 @@
 {
-  "name": "AIVoiceDB — YouTube Shorts & TikTok Hook TTS (Tim Hook, Dec-31 Safe)",
+  "name": "AIVoiceDB — YouTube Shorts & TikTok Hook TTS Factory (WPM Guard + Tim Hook)",
   "nodes": [
     {
-      "parameters": {},
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "shorts-tts",
+        "responseMode": "responseNode",
+        "options": {}
+      },
       "id": "a1b2c3d4-1001-4000-8000-000000000001",
-      "name": "Manual Trigger",
-      "type": "n8n-nodes-base.manualTrigger",
-      "typeVersion": 1,
-      "position": [220, 300]
+      "name": "Webhook — Shorts Script Input",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [180, 320]
     },
     {
       "parameters": {
-        "assignments": {
-          "assignments": [
+        "jsCode": "const body = $input.first().json.body || $input.first().json || {};\nconst rawScript = String(body.script || 'Stop scrolling. Here is the one ElevenLabs setting that keeps your Shorts sounding sharp after December 31.').replace(/\\s+/g, ' ').trim();\nconst maxSeconds = Number(body.max_seconds || 58);\nconst wpm = 215; // Measured Tim Hook speaking rate (https://aivoicedb.com/voices/tim-hook)\nconst words = rawScript ? rawScript.split(' ').length : 0;\nconst estimatedSeconds = Math.round((words / wpm) * 60 * 10) / 10;\nconst isValid = words >= 3 && estimatedSeconds <= maxSeconds && rawScript.length <= 1500;\nconst voiceId = String(body.voice_id || $env.ELEVENLABS_VOICE_ID || 'apOzcbHULxCnvWfHPd41').trim();\n\nreturn [{\n  json: {\n    script: rawScript,\n    word_count: words,\n    estimated_seconds: estimatedSeconds,\n    max_seconds: maxSeconds,\n    is_valid: isValid,\n    error: isValid ? null : `Script must be 3+ words and <= ${maxSeconds}s at ${wpm} WPM (got ${estimatedSeconds}s, ${words} words).`,\n    voice_id: voiceId,\n    model_id: String(body.model_id || 'eleven_v4'),\n  }\n}];"
+      },
+      "id": "a1b2c3d4-1001-4000-8000-000000000002",
+      "name": "Validate Script & 215 WPM Pacing",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [420, 320]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
             {
-              "id": "script-field",
-              "name": "script",
-              "value": "Stop scrolling. Here is the one ElevenLabs setting that keeps your Shorts sounding crisp after December 31.",
-              "type": "string"
-            },
-            {
-              "id": "voice-id-field",
-              "name": "voice_id",
-              "value": "={{ $env.ELEVENLABS_VOICE_ID || 'apOzcbHULxCnvWfHPd41' }}",
-              "type": "string"
-            },
-            {
-              "id": "model-id-field",
-              "name": "model_id",
-              "value": "eleven_v4",
-              "type": "string"
+              "id": "valid-script-check",
+              "leftValue": "={{ $json.is_valid }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "equals"
+              }
             }
-          ]
+          ],
+          "combinator": "and"
         },
         "options": {}
       },
-      "id": "a1b2c3d4-1001-4000-8000-000000000002",
-      "name": "Set Shorts Script & Voice",
-      "type": "n8n-nodes-base.set",
-      "typeVersion": 3.4,
-      "position": [460, 300]
+      "id": "a1b2c3d4-1001-4000-8000-000000000003",
+      "name": "Fits Short Pacing Budget?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [660, 320]
     },
     {
       "parameters": {
@@ -74,42 +86,115 @@
           }
         }
       },
-      "id": "a1b2c3d4-1001-4000-8000-000000000003",
-      "name": "ElevenLabs TTS — Tim Hook (215 WPM HQ)",
+      "id": "a1b2c3d4-1001-4000-8000-000000000004",
+      "name": "ElevenLabs v4 TTS — Tim Hook",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
-      "position": [720, 300]
+      "position": [920, 240]
     },
     {
       "parameters": {
-        "content": "## Dec-31 Safe Shorts Hook Workflow\n- **Featured Paid Voice Library ID:** Tim Hook (`apOzcbHULxCnvWfHPd41`, 215 WPM HQ)\n- **Official Free-Tier Infinity Fallback:** Lawrence (`ktkP7Nsj67dw2zcplQYt`, replaces retiring Liam `TX3LPaxmHKxFdv7VOQHJ`)\n- **Required Env Var:** `ELEVENLABS_API_KEY` (optional override: `ELEVENLABS_VOICE_ID`)\n- **Audition & WPM Calculator:** https://aivoicedb.com/voices/tim-hook",
-        "height": 220,
-        "width": 440
+        "respondWith": "binary",
+        "responseDataSource": "set",
+        "inputFieldName": "data",
+        "options": {
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Content-Type",
+                "value": "audio/mpeg"
+              },
+              {
+                "name": "X-Word-Count",
+                "value": "={{ $('Validate Script & 215 WPM Pacing').item.json.word_count }}"
+              },
+              {
+                "name": "X-Estimated-Seconds",
+                "value": "={{ $('Validate Script & 215 WPM Pacing').item.json.estimated_seconds }}"
+              }
+            ]
+          }
+        }
       },
-      "id": "a1b2c3d4-1001-4000-8000-000000000004",
-      "name": "Setup Notes",
+      "id": "a1b2c3d4-1001-4000-8000-000000000005",
+      "name": "Respond with Shorts MP3",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [1160, 240]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ ok: false, error: $json.error, word_count: $json.word_count, estimated_seconds: $json.estimated_seconds }) }}",
+        "options": {
+          "responseCode": 400
+        }
+      },
+      "id": "a1b2c3d4-1001-4000-8000-000000000006",
+      "name": "Respond 400 — Over WPM Budget",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [920, 440]
+    },
+    {
+      "parameters": {
+        "content": "## YouTube Shorts / TikTok TTS Factory (Dec-31 Safe)\n1. Set `ELEVENLABS_API_KEY` in n8n environment variables (or replace the `xi-api-key` header with an n8n Header Auth credential).\n2. POST `{ \"script\": \"Your hook...\", \"max_seconds\": 58 }` to `/webhook/shorts-tts`.\n3. The pacing guard prevents accidentally burning ElevenLabs characters on scripts longer than 58s at 215 WPM.\n\n**Voice IDs (Zero Retiring Defaults):**\n- **Featured Paid Voice Library Pick:** Tim Hook (`apOzcbHULxCnvWfHPd41`, 215 WPM HQ)\n- **Official Free-Tier Infinity Fallback:** Lawrence (`ktkP7Nsj67dw2zcplQYt`, replaces retiring Liam `TX3LPaxmHKxFdv7VOQHJ`) — set `ELEVENLABS_VOICE_ID=ktkP7Nsj67dw2zcplQYt`\n- **Audition & WPM Calculator:** https://aivoicedb.com/voices/tim-hook",
+        "height": 270,
+        "width": 540
+      },
+      "id": "a1b2c3d4-1001-4000-8000-000000000007",
+      "name": "Setup & Dec-31 Notes",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
-      "position": [220, 40]
+      "position": [180, 10]
     }
   ],
   "connections": {
-    "Manual Trigger": {
+    "Webhook — Shorts Script Input": {
       "main": [
         [
           {
-            "node": "Set Shorts Script & Voice",
+            "node": "Validate Script & 215 WPM Pacing",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Set Shorts Script & Voice": {
+    "Validate Script & 215 WPM Pacing": {
       "main": [
         [
           {
-            "node": "ElevenLabs TTS — Tim Hook (215 WPM HQ)",
+            "node": "Fits Short Pacing Budget?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fits Short Pacing Budget?": {
+      "main": [
+        [
+          {
+            "node": "ElevenLabs v4 TTS — Tim Hook",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond 400 — Over WPM Budget",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "ElevenLabs v4 TTS — Tim Hook": {
+      "main": [
+        [
+          {
+            "node": "Respond with Shorts MP3",
             "type": "main",
             "index": 0
           }

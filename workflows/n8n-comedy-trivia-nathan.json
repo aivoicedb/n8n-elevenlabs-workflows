@@ -1,45 +1,28 @@
 {
-  "name": "AIVoiceDB — Comedy, Gaming & Trivia Character Voice Bot (Nathan)",
+  "name": "AIVoiceDB — Comedy Trivia & Gaming Character Voice Bot (Nathan, v3)",
   "nodes": [
     {
-      "parameters": {},
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "trivia-voice",
+        "responseMode": "responseNode",
+        "options": {}
+      },
       "id": "d4e5f6a7-4001-4000-8000-000000000001",
-      "name": "Manual Trigger",
-      "type": "n8n-nodes-base.manualTrigger",
-      "typeVersion": 1,
-      "position": [220, 300]
+      "name": "Webhook — Trivia or Stream Trigger",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [180, 320]
     },
     {
       "parameters": {
-        "assignments": {
-          "assignments": [
-            {
-              "id": "trivia-script",
-              "name": "script",
-              "value": "Wait a second—you really thought that boss fight was hard? Let me explain the speedrun skip in thirty seconds.",
-              "type": "string"
-            },
-            {
-              "id": "voice-id",
-              "name": "voice_id",
-              "value": "={{ $env.ELEVENLABS_VOICE_ID || 'g2W4HAjKvdW93AmsjsOx' }}",
-              "type": "string"
-            },
-            {
-              "id": "model-id",
-              "name": "model_id",
-              "value": "eleven_v3",
-              "type": "string"
-            }
-          ]
-        },
-        "options": {}
+        "jsCode": "const body = $input.first().json.body || $input.first().json || {};\nconst category = String(body.category || 'Speedrun Trivia').trim();\nconst question = String(body.question || 'Wait a second—you really thought that boss fight was hard?').trim();\nconst punchline = String(body.punchline || 'Turns out you can skip the entire phase two with one well-timed roll!').trim();\nconst script = (body.script ? String(body.script) : `${category}! ${question} ... ${punchline}`).replace(/\\s+/g, ' ').trim().slice(0, 600);\nconst voiceId = String(body.voice_id || $env.ELEVENLABS_VOICE_ID || 'g2W4HAjKvdW93AmsjsOx').trim();\n\nreturn [{\n  json: {\n    category,\n    script,\n    char_count: script.length,\n    voice_id: voiceId,\n    model_id: String(body.model_id || 'eleven_v3'),\n  }\n}];"
       },
       "id": "d4e5f6a7-4001-4000-8000-000000000002",
-      "name": "Set Character Dialogue",
-      "type": "n8n-nodes-base.set",
-      "typeVersion": 3.4,
-      "position": [460, 300]
+      "name": "Format Character Dialogue",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [440, 320]
     },
     {
       "parameters": {
@@ -75,41 +58,78 @@
         }
       },
       "id": "d4e5f6a7-4001-4000-8000-000000000003",
-      "name": "ElevenLabs v3 — Nathan (Comedy & Gaming Character)",
+      "name": "ElevenLabs v3 — Nathan (Comedy & Gaming)",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
-      "position": [720, 300]
+      "position": [700, 320]
     },
     {
       "parameters": {
-        "content": "## Comedy, Animation & Trivia Voice Workflow (Dec-31 Safe)\n- **Featured Paid Voice Library ID:** Nathan (`g2W4HAjKvdW93AmsjsOx`, 169 WPM expressive character)\n- **Official Free-Tier Infinity Fallback:** Kaelen (`10NkTYmU7tSz3Kkl3Lex`, replaces retiring Harry `SOYHLrjzK2X1ezoPC6cr`)\n- **Model:** `eleven_v3` (supports expressive dialogue tags) or `eleven_v4`\n- **Audition:** https://aivoicedb.com/voices/nathan",
-        "height": 220,
-        "width": 460
+        "respondWith": "binary",
+        "responseDataSource": "set",
+        "inputFieldName": "data",
+        "options": {
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Content-Type",
+                "value": "audio/mpeg"
+              },
+              {
+                "name": "X-Trivia-Category",
+                "value": "={{ $('Format Character Dialogue').item.json.category }}"
+              }
+            ]
+          }
+        }
       },
       "id": "d4e5f6a7-4001-4000-8000-000000000004",
-      "name": "Setup Notes",
+      "name": "Respond with Character MP3",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [960, 320]
+    },
+    {
+      "parameters": {
+        "content": "## Comedy, Animation & Trivia Character Voice Bot (Dec-31 Safe)\n1. Set `ELEVENLABS_API_KEY` in n8n environment variables.\n2. POST `{ \"category\": \"Gaming\", \"question\": \"...\", \"punchline\": \"...\" }` to `/webhook/trivia-voice` from Discord, Twitch alerts, or a Shorts generator.\n3. Uses `eleven_v3` with higher expressiveness (`stability: 0.35`, `style: 0.45`) and a 600-char cost cap.\n\n**Voice IDs (Zero Retiring Defaults):**\n- **Featured Paid Voice Library Pick:** Nathan (`g2W4HAjKvdW93AmsjsOx`, 169 WPM expressive character)\n- **Official Free-Tier Infinity Fallback:** Kaelen (`10NkTYmU7tSz3Kkl3Lex`, replaces retiring Harry `SOYHLrjzK2X1ezoPC6cr`) — set `ELEVENLABS_VOICE_ID=10NkTYmU7tSz3Kkl3Lex`\n- **Audition:** https://aivoicedb.com/voices/nathan",
+        "height": 270,
+        "width": 540
+      },
+      "id": "d4e5f6a7-4001-4000-8000-000000000005",
+      "name": "Setup & Dec-31 Notes",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
-      "position": [220, 40]
+      "position": [180, 10]
     }
   ],
   "connections": {
-    "Manual Trigger": {
+    "Webhook — Trivia or Stream Trigger": {
       "main": [
         [
           {
-            "node": "Set Character Dialogue",
+            "node": "Format Character Dialogue",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Set Character Dialogue": {
+    "Format Character Dialogue": {
       "main": [
         [
           {
-            "node": "ElevenLabs v3 — Nathan (Comedy & Gaming Character)",
+            "node": "ElevenLabs v3 — Nathan (Comedy & Gaming)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "ElevenLabs v3 — Nathan (Comedy & Gaming)": {
+      "main": [
+        [
+          {
+            "node": "Respond with Character MP3",
             "type": "main",
             "index": 0
           }
