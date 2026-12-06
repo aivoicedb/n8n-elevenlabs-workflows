@@ -1,0 +1,142 @@
+{
+  "name": "AIVoiceDB — Daily Tech & Finance Explainer Audio Pipeline (Marcus, v4)",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "hours",
+              "hoursInterval": 24
+            }
+          ]
+        }
+      },
+      "id": "c3d4e5f6-3001-4000-8000-000000000001",
+      "name": "Daily Schedule Trigger",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [220, 300]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "explainer-script",
+              "name": "script",
+              "value": "Here is your three-minute morning brief on today's AI infrastructure news, stripped of hype and focused on what actually ships.",
+              "type": "string"
+            },
+            {
+              "id": "voice-id",
+              "name": "voice_id",
+              "value": "={{ $env.ELEVENLABS_VOICE_ID || 'egdQA558M1sKeWXK6DIf' }}",
+              "type": "string"
+            },
+            {
+              "id": "model-id",
+              "name": "model_id",
+              "value": "eleven_v4",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "c3d4e5f6-3001-4000-8000-000000000002",
+      "name": "Format Daily Brief Script",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [460, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://api.elevenlabs.io/v1/text-to-speech/{{ $json.voice_id }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "xi-api-key",
+              "value": "={{ $env.ELEVENLABS_API_KEY }}"
+            },
+            {
+              "name": "Accept",
+              "value": "audio/mpeg"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ text: $json.script, model_id: $json.model_id, voice_settings: { stability: 0.5, similarity_boost: 0.78, style: 0.25, use_speaker_boost: true } }) }}",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "file",
+              "outputPropertyName": "data"
+            }
+          }
+        }
+      },
+      "id": "c3d4e5f6-3001-4000-8000-000000000003",
+      "name": "ElevenLabs v4 — Marcus (206 WPM HQ Explainer)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [720, 300]
+    },
+    {
+      "parameters": {
+        "content": "## Daily Tech / Finance Explainer Pipeline (Dec-31 Safe)\n- **Featured Paid Voice Library ID:** Marcus (`egdQA558M1sKeWXK6DIf`, 206 WPM HQ)\n- **Official Free-Tier Infinity Fallback:** Caleb (`AaOhDHYJ1XLZk74lXhdE`, replaces retiring Chris `iP95p4xoKVk53GoZ742B`)\n- **Tip:** Swap the Set node for an RSS Feed + LLM summarizer node to publish daily audio briefs or HeyGen avatar videos.\n- **Audition:** https://aivoicedb.com/voices/marcus",
+        "height": 220,
+        "width": 460
+      },
+      "id": "c3d4e5f6-3001-4000-8000-000000000004",
+      "name": "Setup Notes",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [220, 40]
+    }
+  ],
+  "connections": {
+    "Daily Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Format Daily Brief Script",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format Daily Brief Script": {
+      "main": [
+        [
+          {
+            "node": "ElevenLabs v4 — Marcus (206 WPM HQ Explainer)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "meta": {
+    "templateCredsSetupCompleted": false,
+    "source": "https://aivoicedb.com/templates"
+  },
+  "tags": [
+    { "name": "elevenlabs" },
+    { "name": "explainer" },
+    { "name": "automation" }
+  ]
+}

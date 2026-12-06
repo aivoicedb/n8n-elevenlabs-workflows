@@ -1,0 +1,133 @@
+{
+  "name": "AIVoiceDB — YouTube Shorts & TikTok Hook TTS (Tim Hook, Dec-31 Safe)",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "a1b2c3d4-1001-4000-8000-000000000001",
+      "name": "Manual Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [220, 300]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "script-field",
+              "name": "script",
+              "value": "Stop scrolling. Here is the one ElevenLabs setting that keeps your Shorts sounding crisp after December 31.",
+              "type": "string"
+            },
+            {
+              "id": "voice-id-field",
+              "name": "voice_id",
+              "value": "={{ $env.ELEVENLABS_VOICE_ID || 'apOzcbHULxCnvWfHPd41' }}",
+              "type": "string"
+            },
+            {
+              "id": "model-id-field",
+              "name": "model_id",
+              "value": "eleven_v4",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "a1b2c3d4-1001-4000-8000-000000000002",
+      "name": "Set Shorts Script & Voice",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [460, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://api.elevenlabs.io/v1/text-to-speech/{{ $json.voice_id }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "xi-api-key",
+              "value": "={{ $env.ELEVENLABS_API_KEY }}"
+            },
+            {
+              "name": "Accept",
+              "value": "audio/mpeg"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ text: $json.script, model_id: $json.model_id, voice_settings: { stability: 0.42, similarity_boost: 0.8, style: 0.35, use_speaker_boost: true } }) }}",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "file",
+              "outputPropertyName": "data"
+            }
+          }
+        }
+      },
+      "id": "a1b2c3d4-1001-4000-8000-000000000003",
+      "name": "ElevenLabs TTS — Tim Hook (215 WPM HQ)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [720, 300]
+    },
+    {
+      "parameters": {
+        "content": "## Dec-31 Safe Shorts Hook Workflow\n- **Featured Paid Voice Library ID:** Tim Hook (`apOzcbHULxCnvWfHPd41`, 215 WPM HQ)\n- **Official Free-Tier Infinity Fallback:** Lawrence (`ktkP7Nsj67dw2zcplQYt`, replaces retiring Liam `TX3LPaxmHKxFdv7VOQHJ`)\n- **Required Env Var:** `ELEVENLABS_API_KEY` (optional override: `ELEVENLABS_VOICE_ID`)\n- **Audition & WPM Calculator:** https://aivoicedb.com/voices/tim-hook",
+        "height": 220,
+        "width": 440
+      },
+      "id": "a1b2c3d4-1001-4000-8000-000000000004",
+      "name": "Setup Notes",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [220, 40]
+    }
+  ],
+  "connections": {
+    "Manual Trigger": {
+      "main": [
+        [
+          {
+            "node": "Set Shorts Script & Voice",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set Shorts Script & Voice": {
+      "main": [
+        [
+          {
+            "node": "ElevenLabs TTS — Tim Hook (215 WPM HQ)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "meta": {
+    "templateCredsSetupCompleted": false,
+    "source": "https://aivoicedb.com/templates"
+  },
+  "tags": [
+    { "name": "elevenlabs" },
+    { "name": "youtube-shorts" },
+    { "name": "tts" }
+  ]
+}

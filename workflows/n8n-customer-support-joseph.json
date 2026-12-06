@@ -1,0 +1,165 @@
+{
+  "name": "AIVoiceDB — Customer Support & IVR Voice Webhook (Joseph, Flash v2.5)",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "support-voice-reply",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "b2c3d4e5-2001-4000-8000-000000000001",
+      "name": "Webhook — Incoming Support Reply",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [220, 300]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "reply-text",
+              "name": "reply_text",
+              "value": "={{ $json.body?.text || 'Hi, thanks for reaching customer support. I have pulled up your ticket and can help right away.' }}",
+              "type": "string"
+            },
+            {
+              "id": "voice-id",
+              "name": "voice_id",
+              "value": "={{ $env.ELEVENLABS_VOICE_ID || '8fcyCHOzlKDlxh1InJSf' }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "b2c3d4e5-2001-4000-8000-000000000002",
+      "name": "Prepare Support Voice Payload",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [460, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://api.elevenlabs.io/v1/text-to-speech/{{ $json.voice_id }}?optimize_streaming_latency=3",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "xi-api-key",
+              "value": "={{ $env.ELEVENLABS_API_KEY }}"
+            },
+            {
+              "name": "Accept",
+              "value": "audio/mpeg"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ text: $json.reply_text, model_id: 'eleven_flash_v2_5', voice_settings: { stability: 0.58, similarity_boost: 0.78, style: 0.15, use_speaker_boost: true } }) }}",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "file",
+              "outputPropertyName": "data"
+            }
+          }
+        }
+      },
+      "id": "b2c3d4e5-2001-4000-8000-000000000003",
+      "name": "ElevenLabs Flash v2.5 — Joseph (Customer Support)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [720, 300]
+    },
+    {
+      "parameters": {
+        "respondWith": "binary",
+        "responseDataSource": "set",
+        "inputFieldName": "data",
+        "options": {
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Content-Type",
+                "value": "audio/mpeg"
+              }
+            ]
+          }
+        }
+      },
+      "id": "b2c3d4e5-2001-4000-8000-000000000004",
+      "name": "Respond with MP3 Audio",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [980, 300]
+    },
+    {
+      "parameters": {
+        "content": "## Customer Support / AI Receptionist Webhook (Dec-31 Safe)\n- **Featured Paid Voice Library ID:** Joseph (`8fcyCHOzlKDlxh1InJSf`, 177 WPM HQ, 415M+ chars/yr)\n- **Official Free-Tier Infinity Fallback:** Eddie (`l7kNoIfnJKPg7779LI2t`, replaces retiring Eric `cjVigY5qzO86Huf0OWal`)\n- **Model:** `eleven_flash_v2_5` (~75ms TTFB for live telephony & IVR)\n- **Guide:** https://aivoicedb.com/guides/customer-service-ai-voice",
+        "height": 220,
+        "width": 460
+      },
+      "id": "b2c3d4e5-2001-4000-8000-000000000005",
+      "name": "Setup Notes",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [220, 40]
+    }
+  ],
+  "connections": {
+    "Webhook — Incoming Support Reply": {
+      "main": [
+        [
+          {
+            "node": "Prepare Support Voice Payload",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Support Voice Payload": {
+      "main": [
+        [
+          {
+            "node": "ElevenLabs Flash v2.5 — Joseph (Customer Support)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "ElevenLabs Flash v2.5 — Joseph (Customer Support)": {
+      "main": [
+        [
+          {
+            "node": "Respond with MP3 Audio",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "meta": {
+    "templateCredsSetupCompleted": false,
+    "source": "https://aivoicedb.com/templates"
+  },
+  "tags": [
+    { "name": "elevenlabs" },
+    { "name": "customer-support" },
+    { "name": "voice-agent" }
+  ]
+}

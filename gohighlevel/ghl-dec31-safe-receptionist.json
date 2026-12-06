@@ -1,0 +1,66 @@
+{
+  "blueprint": "GoHighLevel Voice AI — Dec-31 Safe AI Receptionist Snapshot Config",
+  "version": "1.0.0",
+  "source": "https://aivoicedb.com/platforms/gohighlevel",
+  "cutoffSafe": true,
+  "model": "eleven_flash_v2_5",
+  "presets": {
+    "national_general_receptionist": {
+      "label": "National / General SMB Receptionist (Dental, Clinics, SaaS, Agencies)",
+      "voice_provider": "elevenlabs",
+      "voice_id": "8fcyCHOzlKDlxh1InJSf",
+      "voice_name": "Joseph",
+      "share_url": "https://elevenlabs.io/app/voice-library?voiceId=8fcyCHOzlKDlxh1InJSf",
+      "voice_settings": {
+        "stability": 0.58,
+        "similarity_boost": 0.78,
+        "style": 0.15,
+        "speed": 1.0,
+        "optimize_streaming_latency": 3
+      },
+      "free_tier_infinity_fallback": {
+        "voice_name": "Eddie - Natural and Helpful",
+        "voice_id": "l7kNoIfnJKPg7779LI2t",
+        "replaces_retiring_default": "Eric (cjVigY5qzO86Huf0OWal)"
+      }
+    },
+    "southern_home_services_warm": {
+      "label": "Southern Regional Home Services (HVAC, Roofing, Plumbing, Lawn Care)",
+      "voice_provider": "elevenlabs",
+      "voice_id": "XXxEgZQUteXm4aqJs5PQ",
+      "voice_name": "Colby",
+      "share_url": "https://elevenlabs.io/app/voice-library?voiceId=XXxEgZQUteXm4aqJs5PQ",
+      "alternate_southern_hq": {
+        "voice_name": "Wesley",
+        "voice_id": "L7tnZ2Iaul3XxXEBVYoz",
+        "share_url": "https://elevenlabs.io/app/voice-library?voiceId=L7tnZ2Iaul3XxXEBVYoz"
+      },
+      "voice_settings": {
+        "stability": 0.55,
+        "similarity_boost": 0.78,
+        "style": 0.2,
+        "speed": 1.0,
+        "optimize_streaming_latency": 3
+      },
+      "free_tier_infinity_fallback": {
+        "voice_name": "Wyatt - Wise Rustic Cowboy",
+        "voice_id": "FrS6cKLB1wg4WYgPa9GW",
+        "replaces_retiring_default": "Bill (pqHfZKP75CvOlQylNhV4)"
+      }
+    }
+  },
+  "receptionist_prompt": {
+    "greeting": "Thanks for calling {{location.name}}, this is the front desk. How can I help you today?",
+    "instructions": [
+      "Keep replies under two short sentences so cellular latency stays natural.",
+      "Confirm caller name, phone number, service needed, and preferred appointment window.",
+      "Book directly into the connected GoHighLevel calendar or trigger the missed-call SMS callback workflow."
+    ],
+    "fallback_handoff": "Let me pass your details straight to our on-call coordinator so someone texts you right back."
+  },
+  "setup_checklist": [
+    "1. In ElevenLabs, add Joseph (8fcyCHOzlKDlxh1InJSf) or Colby (XXxEgZQUteXm4aqJs5PQ) to My Voices.",
+    "2. In GoHighLevel Voice AI -> Custom Voice / ElevenLabs integration, paste the 20-char Voice ID and select eleven_flash_v2_5.",
+    "3. Audit existing client sub-accounts for retiring Dec 31 Default IDs at https://aivoicedb.com/scanner."
+  ]
+}

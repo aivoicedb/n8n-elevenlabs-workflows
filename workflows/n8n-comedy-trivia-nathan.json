@@ -1,0 +1,133 @@
+{
+  "name": "AIVoiceDB — Comedy, Gaming & Trivia Character Voice Bot (Nathan)",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "d4e5f6a7-4001-4000-8000-000000000001",
+      "name": "Manual Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [220, 300]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "trivia-script",
+              "name": "script",
+              "value": "Wait a second—you really thought that boss fight was hard? Let me explain the speedrun skip in thirty seconds.",
+              "type": "string"
+            },
+            {
+              "id": "voice-id",
+              "name": "voice_id",
+              "value": "={{ $env.ELEVENLABS_VOICE_ID || 'g2W4HAjKvdW93AmsjsOx' }}",
+              "type": "string"
+            },
+            {
+              "id": "model-id",
+              "name": "model_id",
+              "value": "eleven_v3",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "d4e5f6a7-4001-4000-8000-000000000002",
+      "name": "Set Character Dialogue",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [460, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://api.elevenlabs.io/v1/text-to-speech/{{ $json.voice_id }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "xi-api-key",
+              "value": "={{ $env.ELEVENLABS_API_KEY }}"
+            },
+            {
+              "name": "Accept",
+              "value": "audio/mpeg"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ text: $json.script, model_id: $json.model_id, voice_settings: { stability: 0.35, similarity_boost: 0.78, style: 0.45, use_speaker_boost: true } }) }}",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "file",
+              "outputPropertyName": "data"
+            }
+          }
+        }
+      },
+      "id": "d4e5f6a7-4001-4000-8000-000000000003",
+      "name": "ElevenLabs v3 — Nathan (Comedy & Gaming Character)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [720, 300]
+    },
+    {
+      "parameters": {
+        "content": "## Comedy, Animation & Trivia Voice Workflow (Dec-31 Safe)\n- **Featured Paid Voice Library ID:** Nathan (`g2W4HAjKvdW93AmsjsOx`, 169 WPM expressive character)\n- **Official Free-Tier Infinity Fallback:** Kaelen (`10NkTYmU7tSz3Kkl3Lex`, replaces retiring Harry `SOYHLrjzK2X1ezoPC6cr`)\n- **Model:** `eleven_v3` (supports expressive dialogue tags) or `eleven_v4`\n- **Audition:** https://aivoicedb.com/voices/nathan",
+        "height": 220,
+        "width": 460
+      },
+      "id": "d4e5f6a7-4001-4000-8000-000000000004",
+      "name": "Setup Notes",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [220, 40]
+    }
+  ],
+  "connections": {
+    "Manual Trigger": {
+      "main": [
+        [
+          {
+            "node": "Set Character Dialogue",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set Character Dialogue": {
+      "main": [
+        [
+          {
+            "node": "ElevenLabs v3 — Nathan (Comedy & Gaming Character)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "meta": {
+    "templateCredsSetupCompleted": false,
+    "source": "https://aivoicedb.com/templates"
+  },
+  "tags": [
+    { "name": "elevenlabs" },
+    { "name": "comedy" },
+    { "name": "gaming" }
+  ]
+}
