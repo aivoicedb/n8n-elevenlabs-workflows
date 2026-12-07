@@ -1,0 +1,593 @@
+{
+  "name": "Automated YouTube Shorts Script, ElevenLabs Voiceover & Drive/Slack Production Pipeline",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Automated Shorts Script, ElevenLabs Voiceover & Asset Pipeline\n\n### How it works\nThis workflow turns topic rows in a Google Sheet into ready-to-edit YouTube Shorts or TikTok MP3 voiceovers without wasting TTS credits on oversized scripts:\n\n1. A Schedule Trigger runs every 6 hours, loads your voice and pacing settings, and reads rows marked `Ready` from Google Sheets.\n2. OpenAI drafts a tight 40-to-50-second spoken hook script for each topic.\n3. A Code + IF pacing guard strips formatting and checks exact runtime at your target WPM (default 215 WPM, max 58s).\n4. Scripts within budget render to MP3 via ElevenLabs `eleven_v4`, upload to Google Drive, update the sheet (`Audio Ready` + Drive URL), and alert Slack.\n5. Oversized drafts skip TTS, mark the sheet `Needs Trim`, and notify an editor in Slack.\n\n### Setup\n1. Connect **Google Sheets**, **OpenAI**, **Google Drive**, and **Slack** credentials on their nodes.\n2. Create a **Header Auth** credential (`Name: xi-api-key`, `Value: <your ElevenLabs API key>`) and select it in **Synthesize Voiceover (ElevenLabs v4)**.\n3. Add columns `Topic`, `Notes`, `Status`, `Script`, `Est_Seconds`, `Audio_URL` to a `Queue` tab and mark one row `Ready`.\n\n### Customization\nEdit **Set Voice & Pacing Config** to switch `elevenlabs_voice_id`, `elevenlabs_model_id`, `target_wpm`, or `max_seconds` without touching code.",
+        "height": 700,
+        "width": 480,
+        "color": 1
+      },
+      "id": "e1000001-5000-4000-8000-000000000001",
+      "name": "Overview & Setup Guide",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -360,
+        80
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 1. Trigger, config & queue intake\nPolls every 6 hours, loads centralized voice and WPM settings, and pulls only Google Sheet rows where `Status` equals `Ready` so finished topics are never re-rendered.",
+        "height": 360,
+        "width": 820,
+        "color": 7
+      },
+      "id": "e1000001-5000-4000-8000-000000000002",
+      "name": "Section — Queue Intake",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        180,
+        80
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 2. Draft hook & enforce 58s WPM pacing\nGenerates a plain spoken script with OpenAI, removes stray Markdown/stage cues, computes exact speaking runtime at `target_wpm`, and branches before spending ElevenLabs credits.",
+        "height": 360,
+        "width": 820,
+        "color": 7
+      },
+      "id": "e1000001-5000-4000-8000-000000000003",
+      "name": "Section — Script & Pacing Guard",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1060,
+        80
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 3A. Render MP3, archive to Drive & notify team\nSynthesizes voiceover audio via ElevenLabs `eleven_v4`, uploads the binary MP3 to your production Drive folder, logs the final script + link to Google Sheets, and posts to Slack.",
+        "height": 360,
+        "width": 1080,
+        "color": 7
+      },
+      "id": "e1000001-5000-4000-8000-000000000004",
+      "name": "Section — Voiceover & Delivery",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1940,
+        80
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 3B. Oversized draft guardrail\nWhen a script exceeds `max_seconds` (58s), saves the draft to Google Sheets as `Needs Trim` and pings Slack so an editor can shorten it without burning TTS credits.",
+        "height": 320,
+        "width": 600,
+        "color": 7
+      },
+      "id": "e1000001-5000-4000-8000-000000000005",
+      "name": "Section — Oversized Guardrail",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1940,
+        480
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## ElevenLabs Auth & Dec-31 Safe Voice IDs\nUse a **Header Auth** credential (`xi-api-key`) on the ElevenLabs HTTP Request node—never hardcode API keys.\n- **Default paid Voice Library voice:** **Tim Hook** (`apOzcbHULxCnvWfHPd41`, measured 215 WPM).\n- **Free-tier ElevenLabs fallback (Dec 31, 2026 safe):** swap `elevenlabs_voice_id` in **Set Voice & Pacing Config** to `ktkP7Nsj67dw2zcplQYt` (**Lawrence** Infinity, replaces retiring premade Liam).",
+        "height": 220,
+        "width": 820,
+        "color": 3
+      },
+      "id": "e1000001-5000-4000-8000-000000000006",
+      "name": "Warning — Credentials & Free-Tier Voice",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1060,
+        480
+      ]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "hours",
+              "hoursInterval": 6
+            }
+          ]
+        }
+      },
+      "id": "e1000001-5000-4000-8000-000000000010",
+      "name": "Poll Content Queue Every 6 Hours",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        240,
+        260
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "cfg-voice-id",
+              "name": "elevenlabs_voice_id",
+              "value": "apOzcbHULxCnvWfHPd41",
+              "type": "string"
+            },
+            {
+              "id": "cfg-model-id",
+              "name": "elevenlabs_model_id",
+              "value": "eleven_v4",
+              "type": "string"
+            },
+            {
+              "id": "cfg-wpm",
+              "name": "target_wpm",
+              "value": 215,
+              "type": "number"
+            },
+            {
+              "id": "cfg-max-sec",
+              "name": "max_seconds",
+              "value": 58,
+              "type": "number"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "e1000001-5000-4000-8000-000000000011",
+      "name": "Set Voice & Pacing Config",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        500,
+        260
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "read",
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_GOOGLE_SHEET_ID",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Queue",
+          "mode": "name"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "Status",
+              "lookupValue": "Ready"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "e1000001-5000-4000-8000-000000000012",
+      "name": "Read Ready Topics (Google Sheets)",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        760,
+        260
+      ]
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "gpt-4o-mini",
+          "mode": "list",
+          "cachedResultName": "GPT-4O-MINI"
+        },
+        "messages": {
+          "values": [
+            {
+              "content": "Write a crisp, high-retention 40-to-50-second YouTube Shorts voiceover script (130-185 words). Return plain spoken English only—no stage directions, brackets, emojis, or Markdown.",
+              "role": "system"
+            },
+            {
+              "content": "={{ `Topic: ${$json.Topic}\\nNotes: ${$json.Notes || 'Focus on one concrete takeaway.'}` }}",
+              "role": "user"
+            }
+          ]
+        },
+        "options": {
+          "temperature": 0.7
+        }
+      },
+      "id": "e1000001-5000-4000-8000-000000000013",
+      "name": "Draft Shorts Hook Script (OpenAI)",
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 1.8,
+      "position": [
+        1120,
+        260
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "const cfg = $('Set Voice & Pacing Config').first().json;\nconst sheetRow = $('Read Ready Topics (Google Sheets)').item.json;\nconst raw =\n  $json.message?.content ||\n  $json.choices?.[0]?.message?.content ||\n  $json.text ||\n  '';\nconst script = String(raw)\n  .replace(/\\*\\*|__|`|#|\\[[^\\]]+\\]/g, '')\n  .replace(/\\s+/g, ' ')\n  .trim();\n\nconst targetWpm = Number(cfg.target_wpm) || 215;\nconst maxSeconds = Number(cfg.max_seconds) || 58;\nconst wordCount = script ? script.split(' ').length : 0;\nconst estSeconds = Math.round((wordCount / targetWpm) * 60 * 10) / 10;\nconst passesPacing = wordCount >= 20 && estSeconds <= maxSeconds && script.length <= 1400;\nconst slug =\n  String(sheetRow.Topic || 'short')\n    .toLowerCase()\n    .replace(/[^a-z0-9]+/g, '-')\n    .replace(/^-|-$/g, '')\n    .slice(0, 48) || 'short';\n\nreturn {\n  json: {\n    topic: sheetRow.Topic,\n    script,\n    word_count: wordCount,\n    target_wpm: targetWpm,\n    max_seconds: maxSeconds,\n    est_seconds: estSeconds,\n    passes_pacing: passesPacing,\n    file_name: `${slug}.mp3`,\n    voice_id: String(cfg.elevenlabs_voice_id || 'apOzcbHULxCnvWfHPd41').trim(),\n    model_id: String(cfg.elevenlabs_model_id || 'eleven_v4').trim(),\n  },\n};"
+      },
+      "id": "e1000001-5000-4000-8000-000000000014",
+      "name": "Check 215 WPM Pacing & Sanitize Script",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1380,
+        260
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "pacing-ok",
+              "leftValue": "={{ $json.passes_pacing }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "e1000001-5000-4000-8000-000000000015",
+      "name": "Fits 58s Short Pacing?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        1640,
+        260
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://api.elevenlabs.io/v1/text-to-speech/{{ $json.voice_id }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Accept",
+              "value": "audio/mpeg"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ text: $json.script, model_id: $json.model_id, voice_settings: { stability: 0.42, similarity_boost: 0.8, style: 0.35, use_speaker_boost: true } }) }}",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "file",
+              "outputPropertyName": "data"
+            }
+          }
+        }
+      },
+      "id": "e1000001-5000-4000-8000-000000000016",
+      "name": "Synthesize Voiceover (ElevenLabs v4)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2000,
+        260
+      ]
+    },
+    {
+      "parameters": {
+        "name": "={{ $('Check 215 WPM Pacing & Sanitize Script').item.json.file_name }}",
+        "driveId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "My Drive"
+        },
+        "folderId": {
+          "__rl": true,
+          "value": "YOUR_DRIVE_FOLDER_ID",
+          "mode": "id"
+        },
+        "options": {}
+      },
+      "id": "e1000001-5000-4000-8000-000000000017",
+      "name": "Upload MP3 Asset (Google Drive)",
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        2260,
+        260
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_GOOGLE_SHEET_ID",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Queue",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Topic": "={{ $('Check 215 WPM Pacing & Sanitize Script').item.json.topic }}",
+            "Status": "Audio Ready",
+            "Script": "={{ $('Check 215 WPM Pacing & Sanitize Script').item.json.script }}",
+            "Est_Seconds": "={{ $('Check 215 WPM Pacing & Sanitize Script').item.json.est_seconds }}",
+            "Audio_URL": "={{ $json.webViewLink }}"
+          },
+          "matchingColumns": [
+            "Topic"
+          ]
+        },
+        "options": {}
+      },
+      "id": "e1000001-5000-4000-8000-000000000018",
+      "name": "Log Audio Link & Runtime (Google Sheets)",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        2520,
+        260
+      ]
+    },
+    {
+      "parameters": {
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "value": "YOUR_SLACK_CHANNEL_ID",
+          "mode": "id"
+        },
+        "text": "={{ `✅ Shorts voiceover rendered & uploaded\\n• Topic: ${$('Check 215 WPM Pacing & Sanitize Script').item.json.topic}\\n• Runtime: ~${$('Check 215 WPM Pacing & Sanitize Script').item.json.est_seconds}s (${$('Check 215 WPM Pacing & Sanitize Script').item.json.word_count} words @ ${$('Check 215 WPM Pacing & Sanitize Script').item.json.target_wpm} WPM)\\n• Drive MP3: ${$('Upload MP3 Asset (Google Drive)').item.json.webViewLink}` }}",
+        "otherOptions": {}
+      },
+      "id": "e1000001-5000-4000-8000-000000000019",
+      "name": "Post Ready Alert (Slack)",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.2,
+      "position": [
+        2780,
+        260
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_GOOGLE_SHEET_ID",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Queue",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Topic": "={{ $json.topic }}",
+            "Status": "Needs Trim",
+            "Script": "={{ $json.script }}",
+            "Est_Seconds": "={{ $json.est_seconds }}"
+          },
+          "matchingColumns": [
+            "Topic"
+          ]
+        },
+        "options": {}
+      },
+      "id": "e1000001-5000-4000-8000-000000000020",
+      "name": "Mark Row Needs Trim (Google Sheets)",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        2000,
+        630
+      ]
+    },
+    {
+      "parameters": {
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "value": "YOUR_SLACK_CHANNEL_ID",
+          "mode": "id"
+        },
+        "text": "={{ `⚠️ Shorts script needs trim before TTS render\\n• Topic: ${$('Check 215 WPM Pacing & Sanitize Script').item.json.topic}\\n• Words: ${$('Check 215 WPM Pacing & Sanitize Script').item.json.word_count} (~${$('Check 215 WPM Pacing & Sanitize Script').item.json.est_seconds}s @ ${$('Check 215 WPM Pacing & Sanitize Script').item.json.target_wpm} WPM; max ${$('Check 215 WPM Pacing & Sanitize Script').item.json.max_seconds}s)\\n• Action: Row marked Needs Trim in Google Sheets—shorten draft and reset Status to Ready.` }}",
+        "otherOptions": {}
+      },
+      "id": "e1000001-5000-4000-8000-000000000021",
+      "name": "Alert Editor — Trim Needed (Slack)",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.2,
+      "position": [
+        2280,
+        630
+      ]
+    }
+  ],
+  "connections": {
+    "Poll Content Queue Every 6 Hours": {
+      "main": [
+        [
+          {
+            "node": "Set Voice & Pacing Config",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set Voice & Pacing Config": {
+      "main": [
+        [
+          {
+            "node": "Read Ready Topics (Google Sheets)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Ready Topics (Google Sheets)": {
+      "main": [
+        [
+          {
+            "node": "Draft Shorts Hook Script (OpenAI)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Draft Shorts Hook Script (OpenAI)": {
+      "main": [
+        [
+          {
+            "node": "Check 215 WPM Pacing & Sanitize Script",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check 215 WPM Pacing & Sanitize Script": {
+      "main": [
+        [
+          {
+            "node": "Fits 58s Short Pacing?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fits 58s Short Pacing?": {
+      "main": [
+        [
+          {
+            "node": "Synthesize Voiceover (ElevenLabs v4)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Mark Row Needs Trim (Google Sheets)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Synthesize Voiceover (ElevenLabs v4)": {
+      "main": [
+        [
+          {
+            "node": "Upload MP3 Asset (Google Drive)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Upload MP3 Asset (Google Drive)": {
+      "main": [
+        [
+          {
+            "node": "Log Audio Link & Runtime (Google Sheets)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Log Audio Link & Runtime (Google Sheets)": {
+      "main": [
+        [
+          {
+            "node": "Post Ready Alert (Slack)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mark Row Needs Trim (Google Sheets)": {
+      "main": [
+        [
+          {
+            "node": "Alert Editor — Trim Needed (Slack)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "tags": [
+    {
+      "name": "elevenlabs"
+    },
+    {
+      "name": "youtube-shorts"
+    },
+    {
+      "name": "google-sheets"
+    },
+    {
+      "name": "openai"
+    },
+    {
+      "name": "slack"
+    }
+  ]
+}
