@@ -534,7 +534,7 @@
       "id": "vc200001-0002-4000-8000-000000000021",
       "name": "Analyze Transcript & Score Lead (AI Agent)",
       "type": "@n8n/n8n-nodes-langchain.agent",
-      "typeVersion": 1.7,
+      "typeVersion": 3.1,
       "position": [
         2780,
         240
@@ -555,7 +555,7 @@
       "id": "vc200001-0002-4000-8000-000000000022",
       "name": "OpenAI Chat Model (GPT-4o-mini)",
       "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
-      "typeVersion": 1.2,
+      "typeVersion": 1.3,
       "position": [
         2720,
         480
@@ -569,7 +569,7 @@
       "id": "vc200001-0002-4000-8000-000000000023",
       "name": "Structured Call Triage Schema",
       "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
-      "typeVersion": 1.2,
+      "typeVersion": 1.3,
       "position": [
         2980,
         480
