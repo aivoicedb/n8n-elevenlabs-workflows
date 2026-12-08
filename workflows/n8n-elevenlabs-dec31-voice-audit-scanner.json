@@ -570,7 +570,7 @@
     },
     {
       "parameters": {
-        "sendTo": "ops-team@example.com",
+        "sendTo": "YOUR_RECIPIENT_EMAIL",
         "subject": "={{ `[Action Required] ${$('Draft Migration Plan (AI Agent)').item.json.output.issue_title}` }}",
         "message": "={{ `Active workflow or repo file uses a retiring ElevenLabs voice ID.\\n\\nTarget: ${$('Process Affected Targets in Batches').item.json.target_name}\\nAffected nodes/file: ${$('Process Affected Targets in Batches').item.json.matched_nodes}\\nOld Voice: ${$('Process Affected Targets in Batches').item.json.old_voice_name} (${$('Process Affected Targets in Batches').item.json.old_voice_id})\\nReplacement: ${$('Draft Migration Plan (AI Agent)').item.json.output.recommended_voice_name} (${$('Draft Migration Plan (AI Agent)').item.json.output.recommended_voice_id})\\n\\nSteps:\\n${$('Draft Migration Plan (AI Agent)').item.json.output.migration_steps}\\n\\nGuide: ${$('Process Affected Targets in Batches').item.json.migration_guide_url}` }}",
         "options": {}

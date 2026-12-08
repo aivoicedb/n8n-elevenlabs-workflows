@@ -726,7 +726,7 @@
     },
     {
       "parameters": {
-        "sendTo": "={{ $('Log Call & AI Score (Google Sheets)').item.json.Caller_Email || 'sales@example.com' }}",
+        "sendTo": "={{ $('Log Call & AI Score (Google Sheets)').item.json.Caller_Email || 'YOUR_SALES_EMAIL' }}",
         "subject": "Thanks for calling — your specialist follow-up",
         "message": "={{ `Hi ${$('Log Call & AI Score (Google Sheets)').item.json.Caller_Name},\\n\\nThanks for speaking with our AI receptionist. Here is a quick recap of your request:\\n${$('Analyze Transcript & Score Lead (AI Agent)').item.json.output.caller_summary}\\n\\nA team member will follow up shortly.` }}",
         "options": {}
@@ -765,7 +765,7 @@
     },
     {
       "parameters": {
-        "sendTo": "={{ $('Log Call & AI Score (Google Sheets)').item.json.Caller_Email || 'bookings@example.com' }}",
+        "sendTo": "={{ $('Log Call & AI Score (Google Sheets)').item.json.Caller_Email || 'YOUR_BOOKINGS_EMAIL' }}",
         "subject": "Your callback appointment is confirmed",
         "message": "={{ `Hi ${$('Log Call & AI Score (Google Sheets)').item.json.Caller_Name},\\n\\nYour callback is scheduled for ${$('Analyze Transcript & Score Lead (AI Agent)').item.json.output.requested_slot_iso}.\\n\\nNotes: ${$('Analyze Transcript & Score Lead (AI Agent)').item.json.output.caller_summary}` }}",
         "options": {}
