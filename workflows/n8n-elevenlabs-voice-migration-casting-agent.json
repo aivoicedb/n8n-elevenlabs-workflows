@@ -1,0 +1,1551 @@
+{
+  "name": "Autonomous ElevenLabs Voice Migration & Casting Agent (MCP + Dec-31 Auditor)",
+  "nodes": [
+    {
+      "id": "9a113fd4-564e-4cf4-a7ac-152b8a6e8590",
+      "name": "Sticky Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -560,
+        -288
+      ],
+      "parameters": {
+        "content": "## Autonomous ElevenLabs Voice Migration & Casting Agent (MCP + Dec-31 Auditor)\n\n### How it works\n\n1. Accepts interactive requests via **Chat Hub** (4 built-in starter prompts) or JSON payloads via `POST /elevenlabs-voice-audit`, rejecting invalid API calls with HTTP `400` before spending tokens.\n2. Deterministically extracts 20-character ElevenLabs voice IDs and script word counts, then cross-checks them against live `https://aivoicedb.com/dec-31.json` before invoking the LLM.\n3. Runs an **AI Agent** (`v3.1`) equipped with 10-turn conversation memory, an auto-fixing JSON schema guard, a live **Streamable HTTP MCP Client Tool** (`https://aivoicedb.com/mcp`), two zero-auth JSON benchmark tools, and a JavaScript WPM runtime calculator.\n4. Logs every audit to n8n's built-in **Data Table**, routes verdicts into deterministic SLA policy branches (`MIGRATE_NOW`, `RECOMMEND_VOICES`, `SAFE_VERIFIED`, `INFO`, or Fallback), and returns structured JSON (Webhook) or Markdown (Chat) with dedicated error recovery.\n\n### Setup steps\n\n- [ ] Connect your **OpenAI API** credential in **OpenAI Chat Model** and **JSON Auto-Fix Model** (all MCP, catalog, and WPM tools require zero API keys).\n- [ ] Optional: create an n8n **Data Table** named `Voice Audit Log` and select it in **Log Voice Audit Trail** (workflow continues cleanly without it).\n- [ ] Click **Chat** and pick a starter prompt, or send a `POST` request with `{\"prompt\": \"Audit my workflow voice IDs\"}` to **Voice Audit Webhook**.\n\n### Customization\n\nAttach **Slack**, **GitHub**, or **Gmail** nodes after **Build Urgent Migration Payload** to automate alerts, or add webhook authentication on **Voice Audit Webhook** for production API traffic.",
+        "width": 544,
+        "height": 1136
+      }
+    },
+    {
+      "id": "4910d8d1-49db-41ae-ae4e-239c585cabc9",
+      "name": "Sticky Note1",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        48,
+        -288
+      ],
+      "parameters": {
+        "content": "## 1. Dual-channel intake and validation\n\nAccepts Chat Hub prompts or REST Webhook JSON, normalizes inputs, and returns HTTP 400 on invalid payloads.",
+        "width": 1056,
+        "height": 592,
+        "color": 7
+      }
+    },
+    {
+      "id": "663334a6-bd6a-4c84-aed0-9ff227db8a8c",
+      "name": "Sticky Note2",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1168,
+        -288
+      ],
+      "parameters": {
+        "content": "## 2. Deterministic Dec-31 voice pre-scan\n\nExtracts 20-character ElevenLabs IDs, fetches the live Dec-31 retirement map, and flags retiring voices before calling the LLM.",
+        "width": 816,
+        "height": 368,
+        "color": 7
+      }
+    },
+    {
+      "id": "7448b35e-ffc9-4ecc-a284-cffd17e04285",
+      "name": "Sticky Note3",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        2048,
+        -288
+      ],
+      "parameters": {
+        "content": "## 3. Autonomous 4-tool voice AI agent\n\nOrchestrates live MCP tools, benchmark lookups, WPM runtime math, memory, retries, and auto-fixing JSON output.",
+        "width": 496,
+        "height": 416,
+        "color": 7
+      }
+    },
+    {
+      "id": "95e81418-7b3d-426f-a93b-561c9a7dd255",
+      "name": "Sticky Note4",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        2608,
+        -288
+      ],
+      "parameters": {
+        "content": "## 4. Audit trail and verdict switch\n\nPersists each evaluation to n8n Data Table and routes verdicts into deterministic policy branches.",
+        "width": 608,
+        "height": 368,
+        "color": 7
+      }
+    },
+    {
+      "id": "c1dcb66c-8772-4f5b-a703-b59be70d73d6",
+      "name": "Sticky Note5",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        3280,
+        -288
+      ],
+      "parameters": {
+        "content": "## 5. Verdict policy actions\n\nBuilds structured SLA action payloads for urgent migration, casting shortlists, safe verification, or info replies.",
+        "width": 624,
+        "height": 1136,
+        "color": 7
+      }
+    },
+    {
+      "id": "47861dec-6686-406c-a47f-285f27e954dc",
+      "name": "Sticky Note6",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        3968,
+        -288
+      ],
+      "parameters": {
+        "content": "## 6. Dual-channel response delivery\n\nReturns structured HTTP 200 JSON to webhook callers or a formatted Markdown report to Chat Hub users.",
+        "width": 608,
+        "height": 608,
+        "color": 7
+      }
+    },
+    {
+      "id": "4416b63d-b68f-4d55-ad4e-da4373da7c0f",
+      "name": "Sticky Note7",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        2608,
+        128
+      ],
+      "parameters": {
+        "content": "## 7. Agent error recovery\n\nCatches AI Agent failures after 3 automatic retries and returns HTTP 502 JSON or a clean Chat error notice.",
+        "width": 608,
+        "height": 528,
+        "color": 7
+      }
+    },
+    {
+      "id": "98cd3b15-1361-4113-a665-4b3b89bb3dba",
+      "name": "Sticky Note8",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        832,
+        464
+      ],
+      "parameters": {
+        "content": "## Model and session memory\n\nConnect your OpenAI credential here. Keeps 10 turns of context per session.",
+        "width": 496,
+        "height": 384,
+        "color": 7
+      }
+    },
+    {
+      "id": "cdcffe03-9a52-4793-ada8-32becc91a242",
+      "name": "Sticky Note9",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1392,
+        464
+      ],
+      "parameters": {
+        "content": "## Live zero-auth MCP and WPM tools\n\nConnects directly to AIVoiceDB Streamable HTTP MCP, JSON catalogs, and JS script-runtime math with zero API keys.",
+        "width": 976,
+        "height": 384,
+        "color": 7
+      }
+    },
+    {
+      "id": "14b0d668-9531-4686-ae64-11931cd748db",
+      "name": "Sticky Note10",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        2432,
+        704
+      ],
+      "parameters": {
+        "content": "## Auto-fixing JSON schema guard\n\nEnforces strict structured JSON output and retries malformed completions automatically.",
+        "width": 528,
+        "height": 384,
+        "color": 7
+      }
+    },
+    {
+      "id": "b05a2252-6133-4c28-ac06-c72597e2a77c",
+      "name": "Voice Ops Chat Trigger",
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.5,
+      "webhookId": "025d70e8-ba25-47b4-a4b1-38e5bca473c7",
+      "position": [
+        112,
+        -112
+      ],
+      "notes": "Interactive Chat Hub entry point with 4 starter prompts covering Dec-31 migration audits, voice casting, comparisons, and Shorts WPM timing.",
+      "parameters": {
+        "public": false,
+        "availableInChat": true,
+        "agentName": "ElevenLabs Voice Migration & Casting Agent",
+        "agentDescription": "Audits workflows for retiring Dec 31, 2026 ElevenLabs voice IDs, recommends official Infinity & benchmarked voices via live MCP tools, and calculates Shorts script WPM runtime.",
+        "suggestedPrompts": {
+          "prompts": [
+            {
+              "icon": {
+                "type": "emoji",
+                "value": "🚨"
+              },
+              "text": "Audit my workflow for retiring Dec-31 voice IDs: nPczCjzI2devNBz1zQrb and EXAVITQu4vr4xnSDxMaL"
+            },
+            {
+              "icon": {
+                "type": "emoji",
+                "value": "⚡"
+              },
+              "text": "Find the fastest 200+ WPM voice for YouTube Shorts hooks and compare the top 2 options"
+            },
+            {
+              "icon": {
+                "type": "emoji",
+                "value": "📞"
+              },
+              "text": "Recommend a low-latency customer support voice for Flash v2.5 with a free-tier Infinity fallback"
+            },
+            {
+              "icon": {
+                "type": "emoji",
+                "value": "⏱️"
+              },
+              "text": "Time a 195-word Shorts script at 215 WPM and tell me if it fits under 58 seconds"
+            }
+          ]
+        },
+        "options": {
+          "responseMode": "lastNode"
+        }
+      }
+    },
+    {
+      "id": "f5de79f9-fe9f-44c8-aa7a-e45106a0f682",
+      "name": "Voice Audit Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.3,
+      "webhookId": "a390491d-78fc-4fae-a532-5c857f3e3f62",
+      "position": [
+        112,
+        112
+      ],
+      "notes": "POST /elevenlabs-voice-audit endpoint accepting { prompt?, voiceIds?, workflowJson?, script?, useCase?, targetWpm?, sessionId? }.",
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "elevenlabs-voice-audit",
+        "responseMode": "responseNode",
+        "authentication": "none",
+        "options": {}
+      }
+    },
+    {
+      "id": "0bf1a1c0-498a-4b55-a190-9d63ee4749fb",
+      "name": "Validate and Normalize Request",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        384,
+        -16
+      ],
+      "notes": "Unifies Chat Trigger and Webhook payloads into one strict contract with requestId, sessionId, sourceChannel, and isValid.",
+      "parameters": {
+        "mode": "manual",
+        "assignments": {
+          "assignments": [
+            {
+              "id": "src-channel",
+              "name": "sourceChannel",
+              "type": "string",
+              "value": "={{ $json.chatInput !== undefined ? 'chat' : 'webhook' }}"
+            },
+            {
+              "id": "req-id",
+              "name": "requestId",
+              "type": "string",
+              "value": "={{ 'VOX-' + $now.toFormat('yyyyMMdd-HHmmss') + '-' + String($execution.id || '0').slice(-4) }}"
+            },
+            {
+              "id": "sess-id",
+              "name": "sessionId",
+              "type": "string",
+              "value": "={{ $json.sessionId || $json.body?.sessionId || ('wh-' + ($execution.id || $now.toMillis())) }}"
+            },
+            {
+              "id": "raw-prompt",
+              "name": "userPrompt",
+              "type": "string",
+              "value": "={{ (() => {\n  if (typeof $json.chatInput === 'string' && $json.chatInput.trim()) return $json.chatInput.trim();\n  const b = $json.body || {};\n  if (typeof b.prompt === 'string' && b.prompt.trim()) return b.prompt.trim();\n  const parts = [];\n  if (Array.isArray(b.voiceIds) && b.voiceIds.length) parts.push('Audit these ElevenLabs voice IDs for Dec 31, 2026 retirement: ' + b.voiceIds.join(', '));\n  if (b.workflowJson) parts.push('Audit this workflow payload for retiring ElevenLabs voice IDs.');\n  if (b.useCase) parts.push('Recommend the best ElevenLabs voices for use case: ' + b.useCase);\n  if (b.script) parts.push('Calculate speaking duration for this script at ' + (b.targetWpm || 200) + ' WPM.');\n  return parts.join(' ').trim();\n})() }}"
+            },
+            {
+              "id": "raw-payload-text",
+              "name": "scanSourceText",
+              "type": "string",
+              "value": "={{ (() => {\n  if (typeof $json.chatInput === 'string') return $json.chatInput;\n  const b = $json.body || {};\n  return [b.prompt || '', Array.isArray(b.voiceIds) ? b.voiceIds.join(' ') : '', typeof b.workflowJson === 'string' ? b.workflowJson : JSON.stringify(b.workflowJson || '')].join('\\n');\n})() }}"
+            },
+            {
+              "id": "raw-script",
+              "name": "scriptText",
+              "type": "string",
+              "value": "={{ String($json.body?.script || '') }}"
+            },
+            {
+              "id": "is-valid",
+              "name": "isValid",
+              "type": "boolean",
+              "value": "={{ (() => {\n  if ($json.chatInput !== undefined) return typeof $json.chatInput === 'string' && $json.chatInput.trim().length >= 1;\n  const b = $json.body || {};\n  return Boolean((typeof b.prompt === 'string' && b.prompt.trim().length >= 3) || (Array.isArray(b.voiceIds) && b.voiceIds.length > 0) || b.workflowJson || b.useCase || b.script);\n})() }}"
+            },
+            {
+              "id": "val-err",
+              "name": "validationError",
+              "type": "string",
+              "value": "={{ (() => {\n  if ($json.chatInput !== undefined && typeof $json.chatInput === 'string' && $json.chatInput.trim().length >= 1) return '';\n  const b = $json.body || {};\n  if ((typeof b.prompt === 'string' && b.prompt.trim().length >= 3) || (Array.isArray(b.voiceIds) && b.voiceIds.length > 0) || b.workflowJson || b.useCase || b.script) return '';\n  return 'Provide a non-empty prompt or at least one of: voiceIds, workflowJson, useCase, or script.';\n})() }}"
+            }
+          ]
+        },
+        "includeOtherFields": false,
+        "options": {}
+      }
+    },
+    {
+      "id": "e5ef142a-858f-4825-ae92-5e310f826a58",
+      "name": "If Request Is Valid",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        656,
+        -16
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "version": 2,
+            "leftValue": "",
+            "caseSensitive": true,
+            "typeValidation": "strict"
+          },
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "cond-valid",
+              "leftValue": "={{ $('Validate and Normalize Request').item.json.isValid }}",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "483db053-251c-4c96-a265-9497f3918d22",
+      "name": "Respond 400 Invalid Request",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        928,
+        112
+      ],
+      "notes": "Immediately rejects invalid webhook calls before touching external HTTP or OpenAI nodes.",
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ {\n  ok: false,\n  requestId: $('Validate and Normalize Request').first().json.requestId,\n  error: $('Validate and Normalize Request').first().json.validationError,\n  expectedBodyExample: {\n    prompt: 'Audit voice ID nPczCjzI2devNBz1zQrb before Dec 31',\n    voiceIds: ['nPczCjzI2devNBz1zQrb'],\n    useCase: 'youtube-shorts'\n  }\n} }}",
+        "options": {
+          "responseCode": 400
+        }
+      }
+    },
+    {
+      "id": "e3c7b67f-9081-44a7-aeef-03a16bf4d2ad",
+      "name": "Extract Voice IDs and Script",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1232,
+        -112
+      ],
+      "notes": "Regex-extracts 20-character ElevenLabs voice ID candidates and counts script words deterministically.",
+      "parameters": {
+        "jsCode": "const req = $('Validate and Normalize Request').first().json;\nconst text = String(req.scanSourceText || '');\nconst idMatches = [...new Set((text.match(/\\b[A-Za-z0-9]{20}\\b/g) || []))];\nconst script = String(req.scriptText || '').trim();\nconst scriptWords = script ? script.split(/\\s+/).length : 0;\n\nreturn [{\n  json: {\n    ...req,\n    extractedVoiceIds: idMatches,\n    extractedCount: idMatches.length,\n    scriptWordCount: scriptWords,\n  },\n}];"
+      }
+    },
+    {
+      "id": "4096e694-4e23-427c-a5e7-9ea109398e18",
+      "name": "Fetch Live Dec-31 Catalog",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        1520,
+        -112
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 1000,
+      "onError": "continueRegularOutput",
+      "notes": "Fetches the live public Dec 31, 2026 ElevenLabs retirement mapping JSON with retries and graceful fallback.",
+      "parameters": {
+        "method": "GET",
+        "url": "https://aivoicedb.com/dec-31.json",
+        "options": {
+          "timeout": 15000
+        }
+      }
+    },
+    {
+      "id": "33d8a7fc-6f35-4b46-abf4-90603396e4fa",
+      "name": "Pre-Check Retiring Voice IDs",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1808,
+        -112
+      ],
+      "notes": "Cross-checks extracted voice IDs against all 19 retiring default voices and legacy premade voices before invoking the AI Agent.",
+      "parameters": {
+        "jsCode": "const req = $('Extract Voice IDs and Script').first().json;\nconst catalog = $input.first().json || {};\nconst retiring = Array.isArray(catalog.retiring_default_voices) ? catalog.retiring_default_voices : [];\nconst legacy = Array.isArray(catalog.legacy_premade_voices) ? catalog.legacy_premade_voices : [];\n\nconst byId = new Map();\nfor (const r of retiring) {\n  byId.set(r.old_voice_id, {\n    name: r.name,\n    oldVoiceId: r.old_voice_id,\n    status: 'retiring_2026_12_31',\n    infinityName: r.official_infinity_replacement?.name || '',\n    infinityId: r.official_infinity_replacement?.voice_id || '',\n    guideUrl: r.migration_guide_url || 'https://aivoicedb.com/dec-31',\n  });\n}\nfor (const l of legacy) {\n  byId.set(l.old_voice_id, {\n    name: l.name,\n    oldVoiceId: l.old_voice_id,\n    status: 'legacy_retired',\n    infinityName: l.suggested_infinity_name || '',\n    infinityId: l.suggested_infinity_id || '',\n    guideUrl: 'https://aivoicedb.com/dec-31',\n  });\n}\n\nconst hits = [];\nconst safeIds = [];\nfor (const id of req.extractedVoiceIds || []) {\n  if (byId.has(id)) hits.push(byId.get(id));\n  else safeIds.push(id);\n}\n\nconst enrichedPrompt = [\n  `User Request: ${req.userPrompt}`,\n  req.extractedCount > 0 ? `Deterministic Pre-Scan Extracted IDs: ${req.extractedVoiceIds.join(', ')}` : 'Deterministic Pre-Scan Extracted IDs: none',\n  hits.length > 0 ? `CONFIRMED RETIRING/LEGACY HITS: ${JSON.stringify(hits)}` : 'CONFIRMED RETIRING/LEGACY HITS: none',\n  req.scriptWordCount > 0 ? `Attached Script (${req.scriptWordCount} words): ${req.scriptText}` : ''\n].filter(Boolean).join('\\n\\n');\n\nreturn [{\n  json: {\n    ...req,\n    preScanHits: hits,\n    preScanSafeIds: safeIds,\n    preScanHitCount: hits.length,\n    enrichedPrompt,\n  },\n}];"
+      }
+    },
+    {
+      "id": "b0c4d791-c24c-4b41-ae25-58ba20d02e9b",
+      "name": "Voice Migration and Casting Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        2160,
+        -80
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "onError": "continueErrorOutput",
+      "notes": "Orchestrates live AIVoiceDB Streamable HTTP MCP tools, benchmark JSON lookups, JS WPM calculator, 10-turn memory, auto-fixing JSON schema parser, and wired error recovery.",
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $('Pre-Check Retiring Voice IDs').item.json.enrichedPrompt }}",
+        "hasOutputParser": true,
+        "options": {
+          "maxIterations": 8,
+          "systemMessage": "You are the AIVoiceDB Autonomous ElevenLabs Voice Migration & Casting Engineer.\n\nCORE OPERATING RULES:\n1. GENERAL GREETINGS OR CAPABILITY QUESTIONS (e.g. \"hi\", \"hello\", \"what can you do?\"):\n   - If the user does NOT ask to audit voice IDs, check Dec 31, 2026 deprecations, compare voices, cast a voice, or time a script, DO NOT call any tools.\n   - Immediately return valid JSON with overallVerdict = \"INFO\", riskScore = 0, retiringVoicesDetected = [], recommendedReplacements = [], toolsExecuted = [], and a helpful Markdown guide in executiveSummaryMarkdown explaining what you can audit and cast.\n\n2. PRE-SCAN EVIDENCE FIRST:\n   - The user prompt includes deterministic pre-scan results (extracted 20-character IDs, script word count, and any confirmed retiring/legacy IDs matched against live dec-31.json).\n   - Never fabricate or alter a 20-character ElevenLabs voice ID. Preserve every ID verbatim.\n\n3. TOOL SELECTION:\n   - Use **AIVoiceDB MCP Tools** (live Streamable HTTP MCP server) for voice matching (match_voices), Dec-31 replacement lookup (get_dec31_replacement, check_deprecated_voice_ids), full voice profiles (get_voice_profile), and side-by-side comparisons (compare_voices).\n   - Use **Fetch Dec-31 Retirement JSON** or **Fetch Voice WPM Benchmarks** if you need the full catalog table.\n   - Use **Calculate Script Runtime** whenever the user supplies a script or asks whether copy fits a 15s, 30s, 45s, or 58s Shorts/TikTok/Reels runtime.\n\n4. VERDICT POLICY:\n   - MIGRATE_NOW (riskScore 70-100): One or more retiring default (Dec 31, 2026) or legacy premade voice IDs were detected. Always provide the official free-tier ElevenLabs Infinity replacement first, plus optional Voice Library alternatives and model settings (eleven_flash_v2_5 for low-latency agents, eleven_v4 for narration/Shorts).\n   - SAFE_VERIFIED (riskScore 0-15): Voice IDs were provided and none are on the retiring/legacy list.\n   - RECOMMEND_VOICES (riskScore 0-20): Voice casting, WPM pacing, or voice comparison request.\n   - INFO (riskScore 0): General help or capability inquiry.\n\nAlways return strict JSON matching the schema with a concise, scannable executiveSummaryMarkdown table."
+        }
+      }
+    },
+    {
+      "id": "76e46997-41b7-43dc-ac71-c056ee7e2653",
+      "name": "OpenAI Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        912,
+        656
+      ],
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "id",
+          "value": "gpt-4o-mini"
+        },
+        "options": {
+          "temperature": 0.1
+        }
+      }
+    },
+    {
+      "id": "b1f959d9-c16c-4a39-a504-3ee05a733dc8",
+      "name": "Conversation Memory",
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.4,
+      "position": [
+        1152,
+        656
+      ],
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $('Validate and Normalize Request').item.json.sessionId }}",
+        "contextWindowLength": 10
+      }
+    },
+    {
+      "id": "f012d73b-dfc6-4c7f-aa08-0a71655358a6",
+      "name": "AIVoiceDB MCP Tools",
+      "type": "@n8n/n8n-nodes-langchain.mcpClientTool",
+      "typeVersion": 1.4,
+      "position": [
+        1472,
+        656
+      ],
+      "notes": "Connects directly to https://aivoicedb.com/mcp via Streamable HTTP (no API key) exposing 6 live voice casting and Dec-31 migration tools.",
+      "parameters": {
+        "endpointUrl": "https://aivoicedb.com/mcp",
+        "serverTransport": "httpStreamable",
+        "authentication": "none",
+        "include": "all"
+      }
+    },
+    {
+      "id": "615711cd-f156-41c4-aa8a-259cf7c8615e",
+      "name": "Fetch Dec-31 Retirement JSON",
+      "type": "n8n-nodes-base.httpRequestTool",
+      "typeVersion": 4.5,
+      "position": [
+        1712,
+        656
+      ],
+      "notes": "Zero-auth GET tool returning the full Dec 31, 2026 retiring voice catalog and official Infinity replacements.",
+      "parameters": {
+        "url": "https://aivoicedb.com/dec-31.json",
+        "toolDescription": "Fetch the complete machine-readable catalog of all 19 retiring ElevenLabs default voices (Dec 31, 2026) and legacy premade voices with their official free-tier Infinity replacements.",
+        "options": {}
+      }
+    },
+    {
+      "id": "d89cfc35-bc48-4b21-a5d4-d4b7ebb8ec1a",
+      "name": "Fetch Voice WPM Benchmarks",
+      "type": "n8n-nodes-base.httpRequestTool",
+      "typeVersion": 4.5,
+      "position": [
+        1952,
+        656
+      ],
+      "notes": "Zero-auth GET tool returning measured WPM, tone, quality tier, and platform benchmarks for curated ElevenLabs voices.",
+      "parameters": {
+        "url": "https://aivoicedb.com/voices.json",
+        "toolDescription": "Fetch measured WPM speaking rates, quality tiers, tones, and recommended use cases for Dec-31 safe ElevenLabs voices.",
+        "options": {}
+      }
+    },
+    {
+      "id": "c7e7619d-8c65-453a-a840-10db413057e9",
+      "name": "Calculate Script Runtime",
+      "type": "@n8n/n8n-nodes-langchain.toolCode",
+      "typeVersion": 1.3,
+      "position": [
+        2192,
+        656
+      ],
+      "notes": "Deterministic JavaScript pacing tool calculating exact runtime in seconds and trim targets at any measured WPM.",
+      "parameters": {
+        "description": "Calculate exact spoken audio duration in seconds for a voiceover script at a given WPM speaking rate and check whether it fits a target maximum duration (such as 58 seconds for YouTube Shorts).",
+        "specifyInputSchema": true,
+        "jsonSchemaExample": "{\n  \"script_text\": \"Stop scrolling and check your ElevenLabs voice IDs before December 31.\",\n  \"wpm\": 215,\n  \"max_seconds\": 58\n}",
+        "jsCode": "const text = String(query.script_text || '').trim();\nconst wpm = Number(query.wpm) || 200;\nconst maxSeconds = Number(query.max_seconds) || 58;\nconst wordCount = text ? text.split(/\\s+/).length : 0;\nconst estimatedSeconds = Math.round((wordCount / wpm) * 60 * 10) / 10;\nconst maxWords = Math.floor((maxSeconds / 60) * wpm);\nconst wordsToTrim = Math.max(0, wordCount - maxWords);\nreturn JSON.stringify({\n  wordCount,\n  wpm,\n  maxSeconds,\n  estimatedSeconds,\n  fitsLimit: estimatedSeconds <= maxSeconds,\n  maxWordsForLimit: maxWords,\n  wordsToTrim,\n});"
+      }
+    },
+    {
+      "id": "e25bb364-50e0-48e0-a6ec-d122b478171c",
+      "name": "Structured Voice Verdict Parser",
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        2528,
+        896
+      ],
+      "parameters": {
+        "schemaType": "manual",
+        "inputSchema": "{\"type\":\"object\",\"properties\":{\"overallVerdict\":{\"type\":\"string\",\"enum\":[\"MIGRATE_NOW\",\"RECOMMEND_VOICES\",\"SAFE_VERIFIED\",\"INFO\"],\"description\":\"MIGRATE_NOW if retiring/legacy voice IDs were detected, SAFE_VERIFIED if scanned IDs are safe, RECOMMEND_VOICES for casting/WPM requests, INFO for greetings/help.\"},\"riskScore\":{\"type\":\"number\",\"description\":\"0 to 100 urgency score (70-100 for MIGRATE_NOW, 0-20 for SAFE_VERIFIED/RECOMMEND_VOICES/INFO).\"},\"retiringVoicesDetected\":{\"type\":\"array\",\"items\":{\"type\":\"string\"},\"description\":\"List of detected retiring/legacy voice names and exact 20-character IDs.\"},\"recommendedReplacements\":{\"type\":\"array\",\"items\":{\"type\":\"object\",\"properties\":{\"voiceName\":{\"type\":\"string\"},\"voiceId\":{\"type\":\"string\"},\"tier\":{\"type\":\"string\"},\"measuredWpm\":{\"type\":\"number\"},\"bestFor\":{\"type\":\"string\"}},\"required\":[\"voiceName\",\"voiceId\",\"tier\",\"bestFor\"]}},\"modelRecommendation\":{\"type\":\"string\",\"description\":\"Recommended ElevenLabs model such as eleven_flash_v2_5, eleven_v4, or eleven_v3.\"},\"wpmPacingNote\":{\"type\":\"string\",\"description\":\"Script runtime estimate or pacing guidance, or \\\"N/A\\\" if no script was provided.\"},\"toolsExecuted\":{\"type\":\"array\",\"items\":{\"type\":\"string\"},\"description\":\"Names of tools invoked during this run.\"},\"executiveSummaryMarkdown\":{\"type\":\"string\",\"description\":\"Clear, scannable Markdown report with exact voice IDs, replacements, and next steps.\"}},\"required\":[\"overallVerdict\",\"riskScore\",\"retiringVoicesDetected\",\"recommendedReplacements\",\"modelRecommendation\",\"wpmPacingNote\",\"toolsExecuted\",\"executiveSummaryMarkdown\"]}",
+        "autoFix": true,
+        "prompt": "Instructions:\n--------------\n{instructions}\n--------------\nCompletion:\n--------------\n{completion}\n--------------\n\nAbove, the Completion did not satisfy the constraints given in the Instructions.\nError:\n--------------\n{error}\n--------------\n\nReturn ONLY raw valid JSON matching the exact schema without markdown fences or extra prose."
+      }
+    },
+    {
+      "id": "9538a40a-6632-49b1-a6c9-593aaa9b3e79",
+      "name": "JSON Auto-Fix Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        2784,
+        896
+      ],
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "id",
+          "value": "gpt-4o-mini"
+        },
+        "options": {
+          "temperature": 0
+        }
+      }
+    },
+    {
+      "id": "ea599f03-2382-435b-a247-6c9b8f41c92b",
+      "name": "Log Voice Audit Trail",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        2688,
+        -112
+      ],
+      "onError": "continueRegularOutput",
+      "notes": "Logs every completed audit to n8n built-in Voice Audit Log Data Table. Uses continueRegularOutput so first-time users get answers immediately even before creating the table.",
+      "parameters": {
+        "resource": "row",
+        "operation": "insert",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "",
+          "cachedResultName": "Voice Audit Log"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "requestId": "={{ $('Validate and Normalize Request').first().json.requestId }}",
+            "sessionId": "={{ $('Validate and Normalize Request').first().json.sessionId }}",
+            "sourceChannel": "={{ $('Validate and Normalize Request').first().json.sourceChannel }}",
+            "overallVerdict": "={{ $('Voice Migration and Casting Agent').first().json.output?.overallVerdict || 'INFO' }}",
+            "riskScore": "={{ Number($('Voice Migration and Casting Agent').first().json.output?.riskScore ?? 0) }}",
+            "retiringDetected": "={{ JSON.stringify($('Voice Migration and Casting Agent').first().json.output?.retiringVoicesDetected || []) }}",
+            "modelRecommendation": "={{ $('Voice Migration and Casting Agent').first().json.output?.modelRecommendation || 'eleven_v4' }}",
+            "summaryMarkdown": "={{ $('Voice Migration and Casting Agent').first().json.output?.executiveSummaryMarkdown || '' }}"
+          },
+          "schema": [
+            {
+              "id": "requestId",
+              "displayName": "requestId",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "sessionId",
+              "displayName": "sessionId",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "sourceChannel",
+              "displayName": "sourceChannel",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "overallVerdict",
+              "displayName": "overallVerdict",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "riskScore",
+              "displayName": "riskScore",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "retiringDetected",
+              "displayName": "retiringDetected",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "modelRecommendation",
+              "displayName": "modelRecommendation",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "summaryMarkdown",
+              "displayName": "summaryMarkdown",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "8c9e1a45-bc6e-4feb-ae22-7d5259c45d45",
+      "name": "Route by Migration Verdict",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.5,
+      "position": [
+        2992,
+        -112
+      ],
+      "parameters": {
+        "mode": "rules",
+        "rules": {
+          "values": [
+            {
+              "renameOutput": true,
+              "outputKey": "MIGRATE_NOW",
+              "conditions": {
+                "options": {
+                  "version": 2,
+                  "leftValue": "",
+                  "caseSensitive": true,
+                  "typeValidation": "strict"
+                },
+                "combinator": "and",
+                "conditions": [
+                  {
+                    "id": "v-migrate",
+                    "leftValue": "={{ $('Voice Migration and Casting Agent').first().json.output?.overallVerdict || '' }}",
+                    "rightValue": "MIGRATE_NOW",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "renameOutput": true,
+              "outputKey": "RECOMMEND_VOICES",
+              "conditions": {
+                "options": {
+                  "version": 2,
+                  "leftValue": "",
+                  "caseSensitive": true,
+                  "typeValidation": "strict"
+                },
+                "combinator": "and",
+                "conditions": [
+                  {
+                    "id": "v-rec",
+                    "leftValue": "={{ $('Voice Migration and Casting Agent').first().json.output?.overallVerdict || '' }}",
+                    "rightValue": "RECOMMEND_VOICES",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "renameOutput": true,
+              "outputKey": "SAFE_VERIFIED",
+              "conditions": {
+                "options": {
+                  "version": 2,
+                  "leftValue": "",
+                  "caseSensitive": true,
+                  "typeValidation": "strict"
+                },
+                "combinator": "and",
+                "conditions": [
+                  {
+                    "id": "v-safe",
+                    "leftValue": "={{ $('Voice Migration and Casting Agent').first().json.output?.overallVerdict || '' }}",
+                    "rightValue": "SAFE_VERIFIED",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "renameOutput": true,
+              "outputKey": "INFO",
+              "conditions": {
+                "options": {
+                  "version": 2,
+                  "leftValue": "",
+                  "caseSensitive": true,
+                  "typeValidation": "strict"
+                },
+                "combinator": "and",
+                "conditions": [
+                  {
+                    "id": "v-info",
+                    "leftValue": "={{ $('Voice Migration and Casting Agent').first().json.output?.overallVerdict || '' }}",
+                    "rightValue": "INFO",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "options": {
+          "fallbackOutput": "extra",
+          "renameFallbackOutput": "Fallback Review"
+        }
+      }
+    },
+    {
+      "id": "c58f6c1b-4ee0-40ff-a73f-8fa570263d26",
+      "name": "Build Urgent Migration Payload",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        3360,
+        -112
+      ],
+      "parameters": {
+        "mode": "manual",
+        "assignments": {
+          "assignments": [
+            {
+              "id": "pm-1",
+              "name": "policyAction",
+              "type": "string",
+              "value": "URGENT_DEC31_MIGRATION"
+            },
+            {
+              "id": "pm-2",
+              "name": "routingQueue",
+              "type": "string",
+              "value": "voice-engineering-urgent"
+            },
+            {
+              "id": "pm-3",
+              "name": "slaHours",
+              "type": "number",
+              "value": 24
+            },
+            {
+              "id": "pm-4",
+              "name": "alertBanner",
+              "type": "string",
+              "value": "🚨 **Action Required — Retiring ElevenLabs Voice IDs Detected**"
+            }
+          ]
+        },
+        "includeOtherFields": false,
+        "options": {}
+      }
+    },
+    {
+      "id": "a6d3810b-0278-495b-a93a-560146eaf4a7",
+      "name": "Build Voice Shortlist Payload",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        3360,
+        80
+      ],
+      "parameters": {
+        "mode": "manual",
+        "assignments": {
+          "assignments": [
+            {
+              "id": "pc-1",
+              "name": "policyAction",
+              "type": "string",
+              "value": "VOICE_CASTING_SHORTLIST"
+            },
+            {
+              "id": "pc-2",
+              "name": "routingQueue",
+              "type": "string",
+              "value": "content-production"
+            },
+            {
+              "id": "pc-3",
+              "name": "slaHours",
+              "type": "number",
+              "value": 0
+            },
+            {
+              "id": "pc-4",
+              "name": "alertBanner",
+              "type": "string",
+              "value": "🎙️ **Voice Casting & WPM Benchmark Shortlist**"
+            }
+          ]
+        },
+        "includeOtherFields": false,
+        "options": {}
+      }
+    },
+    {
+      "id": "d11b6c72-d8e3-4f08-a85f-0d760560ed88",
+      "name": "Build Safe Verified Payload",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        3360,
+        272
+      ],
+      "parameters": {
+        "mode": "manual",
+        "assignments": {
+          "assignments": [
+            {
+              "id": "ps-1",
+              "name": "policyAction",
+              "type": "string",
+              "value": "DEC31_COMPLIANT_VERIFIED"
+            },
+            {
+              "id": "ps-2",
+              "name": "routingQueue",
+              "type": "string",
+              "value": "audit-archive"
+            },
+            {
+              "id": "ps-3",
+              "name": "slaHours",
+              "type": "number",
+              "value": 0
+            },
+            {
+              "id": "ps-4",
+              "name": "alertBanner",
+              "type": "string",
+              "value": "✅ **Dec-31 Safe — No Retiring Voice IDs Detected**"
+            }
+          ]
+        },
+        "includeOtherFields": false,
+        "options": {}
+      }
+    },
+    {
+      "id": "6e1c6231-5406-4c4c-a55d-8830d26333f8",
+      "name": "Build Capability Guide Reply",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        3360,
+        464
+      ],
+      "parameters": {
+        "mode": "manual",
+        "assignments": {
+          "assignments": [
+            {
+              "id": "pi-1",
+              "name": "policyAction",
+              "type": "string",
+              "value": "INFORMATIONAL_REPLY"
+            },
+            {
+              "id": "pi-2",
+              "name": "routingQueue",
+              "type": "string",
+              "value": "self-service"
+            },
+            {
+              "id": "pi-3",
+              "name": "slaHours",
+              "type": "number",
+              "value": 0
+            },
+            {
+              "id": "pi-4",
+              "name": "alertBanner",
+              "type": "string",
+              "value": "👋 **ElevenLabs Voice Migration & Casting Assistant**"
+            }
+          ]
+        },
+        "includeOtherFields": false,
+        "options": {}
+      }
+    },
+    {
+      "id": "169fee02-d46e-4566-aa4f-45edd0f9b7d9",
+      "name": "Build Fallback Review Payload",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        3360,
+        656
+      ],
+      "parameters": {
+        "mode": "manual",
+        "assignments": {
+          "assignments": [
+            {
+              "id": "pf-1",
+              "name": "policyAction",
+              "type": "string",
+              "value": "MANUAL_REVIEW_REQUIRED"
+            },
+            {
+              "id": "pf-2",
+              "name": "routingQueue",
+              "type": "string",
+              "value": "voice-ops-triage"
+            },
+            {
+              "id": "pf-3",
+              "name": "slaHours",
+              "type": "number",
+              "value": 48
+            },
+            {
+              "id": "pf-4",
+              "name": "alertBanner",
+              "type": "string",
+              "value": "⚠️ **Voice Audit — Manual Review Recommended**"
+            }
+          ]
+        },
+        "includeOtherFields": false,
+        "options": {}
+      }
+    },
+    {
+      "id": "35645678-2049-48d6-aa09-c7dd850534bc",
+      "name": "Combine Verdict Output",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        3728,
+        272
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "501d5902-cadc-4cd9-a5b6-644d89ef6669",
+      "name": "If Webhook Request",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        4048,
+        32
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "version": 2,
+            "leftValue": "",
+            "caseSensitive": true,
+            "typeValidation": "strict"
+          },
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "wh-eq",
+              "leftValue": "={{ $('Validate and Normalize Request').first().json.sourceChannel }}",
+              "rightValue": "webhook",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "56699e32-51a8-4eb4-a2a3-b839cc73ef74",
+      "name": "Respond 200 Audit JSON",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        4368,
+        -96
+      ],
+      "notes": "Returns complete structured JSON audit contract for CI pipelines, internal dashboards, or CRM webhooks.",
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ {\n  ok: true,\n  requestId: $('Validate and Normalize Request').first().json.requestId,\n  sessionId: $('Validate and Normalize Request').first().json.sessionId,\n  auditedAt: $now.toISO(),\n  overallVerdict: $('Voice Migration and Casting Agent').first().json.output?.overallVerdict || 'INFO',\n  riskScore: $('Voice Migration and Casting Agent').first().json.output?.riskScore ?? 0,\n  preScanHitCount: $('Pre-Check Retiring Voice IDs').first().json.preScanHitCount,\n  retiringVoicesDetected: $('Voice Migration and Casting Agent').first().json.output?.retiringVoicesDetected || [],\n  recommendedReplacements: $('Voice Migration and Casting Agent').first().json.output?.recommendedReplacements || [],\n  modelRecommendation: $('Voice Migration and Casting Agent').first().json.output?.modelRecommendation || 'eleven_v4',\n  wpmPacingNote: $('Voice Migration and Casting Agent').first().json.output?.wpmPacingNote || 'N/A',\n  toolsExecuted: $('Voice Migration and Casting Agent').first().json.output?.toolsExecuted || [],\n  policyAction: $('Combine Verdict Output').first().json.policyAction,\n  routingQueue: $('Combine Verdict Output').first().json.routingQueue,\n  slaHours: $('Combine Verdict Output').first().json.slaHours,\n  executiveSummaryMarkdown: $('Voice Migration and Casting Agent').first().json.output?.executiveSummaryMarkdown || ''\n} }}",
+        "options": {
+          "responseCode": 200
+        }
+      }
+    },
+    {
+      "id": "9da6ad0b-f660-41cd-ac97-545a74d8f30f",
+      "name": "Return Chat Markdown Report",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        4368,
+        128
+      ],
+      "notes": "Formats the final { output } Markdown reply returned to Chat Trigger.",
+      "parameters": {
+        "mode": "manual",
+        "assignments": {
+          "assignments": [
+            {
+              "id": "chat-out",
+              "name": "output",
+              "type": "string",
+              "value": "={{ (() => {\n  const pol = $('Combine Verdict Output').first().json;\n  const out = $('Voice Migration and Casting Agent').first().json.output || {};\n  const md = out.executiveSummaryMarkdown || 'Audit complete.';\n  if (pol.policyAction === 'INFORMATIONAL_REPLY') return pol.alertBanner + '\\n\\n' + md;\n  return pol.alertBanner + '\\n\\n' + md + '\\n\\n---\\n**Audit ID:** ' + $('Validate and Normalize Request').first().json.requestId + ' | **Model:** `' + (out.modelRecommendation || 'eleven_v4') + '` | **Policy:** ' + pol.policyAction;\n})() }}"
+            }
+          ]
+        },
+        "includeOtherFields": false,
+        "options": {}
+      }
+    },
+    {
+      "id": "4dde0ea9-1e15-4b4d-a78c-2ea725decf75",
+      "name": "If Webhook Error",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        2688,
+        384
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "version": 2,
+            "leftValue": "",
+            "caseSensitive": true,
+            "typeValidation": "strict"
+          },
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "wh-err-eq",
+              "leftValue": "={{ $('Validate and Normalize Request').first().json.sourceChannel }}",
+              "rightValue": "webhook",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "c8f4bb4a-d5ae-43b9-ad84-15da3b566dd9",
+      "name": "Respond 502 Agent Error",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        2992,
+        288
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ {\n  ok: false,\n  requestId: $('Validate and Normalize Request').first().json.requestId,\n  error: 'Voice AI Agent failed after 3 retries. Check OpenAI credentials and execution logs.',\n  preScanHits: $('Pre-Check Retiring Voice IDs').first().json.preScanHits || []\n} }}",
+        "options": {
+          "responseCode": 502
+        }
+      }
+    },
+    {
+      "id": "a7230ef2-7b89-4627-a7ad-67cde42c4375",
+      "name": "Return Chat Error Notice",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        2992,
+        480
+      ],
+      "parameters": {
+        "mode": "manual",
+        "assignments": {
+          "assignments": [
+            {
+              "id": "chat-err-out",
+              "name": "output",
+              "type": "string",
+              "value": "={{ '⚠️ **Voice Audit Agent failed after 3 retries.** Verify your OpenAI credential in **OpenAI Chat Model** and **JSON Auto-Fix Model** (Request ID: `' + $('Validate and Normalize Request').first().json.requestId + '`).' }}"
+            }
+          ]
+        },
+        "includeOtherFields": false,
+        "options": {}
+      }
+    }
+  ],
+  "connections": {
+    "Voice Ops Chat Trigger": {
+      "main": [
+        [
+          {
+            "node": "Validate and Normalize Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Voice Audit Webhook": {
+      "main": [
+        [
+          {
+            "node": "Validate and Normalize Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validate and Normalize Request": {
+      "main": [
+        [
+          {
+            "node": "If Request Is Valid",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If Request Is Valid": {
+      "main": [
+        [
+          {
+            "node": "Extract Voice IDs and Script",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond 400 Invalid Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract Voice IDs and Script": {
+      "main": [
+        [
+          {
+            "node": "Fetch Live Dec-31 Catalog",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch Live Dec-31 Catalog": {
+      "main": [
+        [
+          {
+            "node": "Pre-Check Retiring Voice IDs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pre-Check Retiring Voice IDs": {
+      "main": [
+        [
+          {
+            "node": "Voice Migration and Casting Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Voice Migration and Casting Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Conversation Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "Voice Migration and Casting Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AIVoiceDB MCP Tools": {
+      "ai_tool": [
+        [
+          {
+            "node": "Voice Migration and Casting Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch Dec-31 Retirement JSON": {
+      "ai_tool": [
+        [
+          {
+            "node": "Voice Migration and Casting Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch Voice WPM Benchmarks": {
+      "ai_tool": [
+        [
+          {
+            "node": "Voice Migration and Casting Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Calculate Script Runtime": {
+      "ai_tool": [
+        [
+          {
+            "node": "Voice Migration and Casting Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "JSON Auto-Fix Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Structured Voice Verdict Parser",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Voice Verdict Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "Voice Migration and Casting Agent",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Voice Migration and Casting Agent": {
+      "main": [
+        [
+          {
+            "node": "Log Voice Audit Trail",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "If Webhook Error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Log Voice Audit Trail": {
+      "main": [
+        [
+          {
+            "node": "Route by Migration Verdict",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Route by Migration Verdict": {
+      "main": [
+        [
+          {
+            "node": "Build Urgent Migration Payload",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Build Voice Shortlist Payload",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Build Safe Verified Payload",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Build Capability Guide Reply",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Build Fallback Review Payload",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Urgent Migration Payload": {
+      "main": [
+        [
+          {
+            "node": "Combine Verdict Output",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Voice Shortlist Payload": {
+      "main": [
+        [
+          {
+            "node": "Combine Verdict Output",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Safe Verified Payload": {
+      "main": [
+        [
+          {
+            "node": "Combine Verdict Output",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Capability Guide Reply": {
+      "main": [
+        [
+          {
+            "node": "Combine Verdict Output",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Fallback Review Payload": {
+      "main": [
+        [
+          {
+            "node": "Combine Verdict Output",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Combine Verdict Output": {
+      "main": [
+        [
+          {
+            "node": "If Webhook Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If Webhook Request": {
+      "main": [
+        [
+          {
+            "node": "Respond 200 Audit JSON",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Return Chat Markdown Report",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If Webhook Error": {
+      "main": [
+        [
+          {
+            "node": "Respond 502 Agent Error",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Return Chat Error Notice",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "tags": [
+    {
+      "name": "elevenlabs"
+    },
+    {
+      "name": "ai-agent"
+    },
+    {
+      "name": "mcp"
+    },
+    {
+      "name": "voice-ai"
+    }
+  ]
+}

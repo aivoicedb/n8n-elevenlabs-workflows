@@ -10,6 +10,7 @@ Every template documents **both**:
 
 | File | Use Case | Model | Featured Voice Library Pick | Free-Tier Infinity Fallback |
 | :--- | :--- | :--- | :--- | :--- |
+| [`workflows/n8n-elevenlabs-voice-migration-casting-agent.json`](workflows/n8n-elevenlabs-voice-migration-casting-agent.json) | **Flagship n8n 3.0** Autonomous Voice Migration & Casting Agent (31 nodes, Live Streamable HTTP MCP + Data Table + 1-cred quickstart) | `gpt-4o-mini` + `eleven_flash_v2_5` / `eleven_v4` | Dynamic via live [`aivoicedb.com/mcp`](https://aivoicedb.com/mcp) | All 19 official Infinity IDs (`dec-31.json`) |
 | [`workflows/n8n-shorts-tim-hook.json`](workflows/n8n-shorts-tim-hook.json) | YouTube Shorts / TikTok / Reels Hook TTS | `eleven_v4` | **Tim Hook** (`apOzcbHULxCnvWfHPd41`, 215 WPM HQ) | **Lawrence** (`ktkP7Nsj67dw2zcplQYt`, replaces Liam) |
 | [`workflows/n8n-customer-support-joseph.json`](workflows/n8n-customer-support-joseph.json) | Customer Support & IVR Webhook-to-MP3 | `eleven_flash_v2_5` | **Joseph** (`8fcyCHOzlKDlxh1InJSf`, 177 WPM HQ) | **Eddie** (`l7kNoIfnJKPg7779LI2t`, replaces Eric) |
 | [`workflows/n8n-daily-explainer-marcus.json`](workflows/n8n-daily-explainer-marcus.json) | Scheduled Daily Tech / Finance Explainer Audio | `eleven_v4` | **Marcus** (`egdQA558M1sKeWXK6DIf`, 206 WPM HQ) | **Caleb** (`AaOhDHYJ1XLZk74lXhdE`, replaces Chris) |
