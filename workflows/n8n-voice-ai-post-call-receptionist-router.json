@@ -2,100 +2,163 @@
   "name": "Multi-Platform AI Receptionist Post-Call Router, Lead Scorer & Callback System (ElevenLabs + Vapi + GoHighLevel)",
   "nodes": [
     {
-      "parameters": {
-        "content": "## Multi-Platform Voice AI Post-Call Router & Callback System\n\n### How it works\nThis agency-ready post-call pipeline unifies webhooks from **ElevenLabs Conversational AI**, **Vapi**, and **GoHighLevel Voice AI** into a single triage, CRM, booking, and callback workflow:\n\n1. Validates the incoming `x-webhook-secret` header and responds `200 OK` immediately so voice providers never time out.\n2. Detects the source platform via a `Switch` node, normalizes caller metadata and transcripts into a unified schema, and checks Google Sheets to block duplicate retried webhooks.\n3. Sends each new transcript to an **OpenAI AI Agent + Structured Output Parser** to score lead intent (1–100), detect sentiment, extract requested callback slots, and flag QA issues.\n4. Logs every call to Google Sheets and routes by outcome: **Hot Leads** → Slack + instant Gmail reply; **Appointments** → Google Calendar event + confirmation email; **Support Escalations** → ElevenLabs Flash v2.5 callback voicemail MP3 + Slack escalation.\n\n### Setup\n1. Connect **OpenAI**, **Google Sheets**, **Google Calendar**, **Gmail**, and **Slack** credentials, plus a **Header Auth** credential (`xi-api-key`) for ElevenLabs.\n2. Replace `CHANGE_ME_WEBHOOK_SECRET` in **Set Webhook Secret & Voice Defaults** and configure the same header in your ElevenLabs, Vapi, or GoHighLevel post-call webhook.\n3. Create a Google Sheet tab `Call_Log` with columns `Call_ID`, `Platform`, `Caller_Name`, `Caller_Email`, `Caller_Phone`, `Route`, `Lead_Score`, `Sentiment`, `Summary`, `QA_Flags`.\n\n### Customization\nSwap `callback_voice_id` in **Set Webhook Secret & Voice Defaults** between **Joseph** (`8fcyCHOzlKDlxh1InJSf`, paid HQ support voice) and **Eddie** (`l7kNoIfnJKPg7779LI2t`, Dec-31 safe free-tier Infinity fallback).",
-        "height": 760,
-        "width": 500,
-        "color": 1
-      },
-      "id": "vc200001-0001-4000-8000-000000000001",
-      "name": "Overview & Setup Guide",
+      "id": "v2-st-00",
+      "name": "Sticky Note",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        -420,
-        60
-      ]
+        -464,
+        48
+      ],
+      "parameters": {
+        "content": "## Multi-Platform Voice AI Post-Call Router & Callback System\n\n### How it works\n\n1. Receives post-call webhooks from ElevenLabs Conversational AI, Vapi, or GoHighLevel, validates `x-webhook-secret`, and immediately returns `200 OK`.\n2. Detects the source provider, maps each payload into one unified call schema, and checks Google Sheets by `Call_ID` to drop duplicate retries.\n3. Sends new call transcripts to an OpenAI AI Agent with a Structured Output Parser to score buyer intent (1–100), flag QA issues, and classify the outcome.\n4. Logs the call to Google Sheets and branches: hot leads alert Slack + Gmail, appointments book Google Calendar + Gmail, and escalations render a callback MP3 via ElevenLabs Flash v2.5.\n\n### Setup steps\n\n- [ ] Connect credentials for **OpenAI**, **Google Sheets**, **Google Calendar**, **Gmail**, **Slack**, and **Header Auth** (`xi-api-key` for ElevenLabs).\n- [ ] Replace `CHANGE_ME_WEBHOOK_SECRET` in **Set Webhook Secret and Defaults** and add that same `x-webhook-secret` header in your voice provider.\n- [ ] Create a `Call_Log` tab in Google Sheets with column `Call_ID` and select your Sheet ID, Calendar, and Slack channels.\n- [ ] Send a test POST request to the webhook URL to confirm routing.\n\n### Customization\n\nEdit **Set Webhook Secret and Defaults** to switch `callback_voice_id` between Joseph (`8fcyCHOzlKDlxh1InJSf`, paid Voice Library) and Eddie (`l7kNoIfnJKPg7779LI2t`, Dec-31 safe free-tier Infinity).",
+        "width": 544,
+        "height": 912
+      }
     },
     {
+      "id": "v2-st-01",
+      "name": "Sticky Note1",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        160,
+        48
+      ],
       "parameters": {
-        "content": "## 1. Secure webhook intake & instant ACK\nVerifies `x-webhook-secret` before doing any work, rejects unauthorized probes with `401`, and returns `200 OK` immediately so ElevenLabs, Vapi, and GoHighLevel never retry due to latency.",
-        "height": 460,
+        "content": "## 1. Verify and acknowledge webhook\n\nValidates the shared webhook secret, rejects unauthorized calls with 401, and returns 200 OK before processing.",
         "width": 960,
+        "height": 512,
         "color": 7
-      },
-      "id": "vc200001-0001-4000-8000-000000000002",
-      "name": "Section — Webhook Security & ACK",
-      "type": "n8n-nodes-base.stickyNote",
-      "typeVersion": 1,
-      "position": [
-        140,
-        60
-      ]
+      }
     },
     {
-      "parameters": {
-        "content": "## 2. Multi-platform normalization & call deduplication\nRoutes ElevenLabs, Vapi, and GoHighLevel webhook payloads into platform-specific mappers, consolidates them into one unified record, and checks `Call_Log` by `Call_ID` so duplicate provider retries are safely dropped.",
-        "height": 600,
-        "width": 1440,
-        "color": 7
-      },
-      "id": "vc200001-0001-4000-8000-000000000003",
-      "name": "Section — Normalize & Deduplicate",
+      "id": "v2-st-02",
+      "name": "Sticky Note2",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        1160,
-        60
-      ]
+        1184,
+        48
+      ],
+      "parameters": {
+        "content": "## 2. Normalize provider payload\n\nDetects ElevenLabs, Vapi, or GoHighLevel webhooks and maps caller fields and transcripts to one format.",
+        "width": 672,
+        "height": 672,
+        "color": 7
+      }
     },
     {
-      "parameters": {
-        "content": "## 3. AI transcript triage, lead scoring & CRM log\nUses an OpenAI AI Agent with a strict Structured Output Parser to classify call outcome, score lead urgency (1–100), flag QA issues, and write a clean record to Google Sheets.",
-        "height": 600,
-        "width": 820,
-        "color": 7
-      },
-      "id": "vc200001-0001-4000-8000-000000000004",
-      "name": "Section — AI Triage & Logging",
+      "id": "v2-st-03",
+      "name": "Sticky Note3",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        2660,
-        60
-      ]
+        1920,
+        176
+      ],
+      "parameters": {
+        "content": "## 3. Deduplicate call record\n\nConsolidates normalized fields and checks Google Sheets by Call ID so provider retries are skipped.",
+        "width": 768,
+        "height": 352,
+        "color": 7
+      }
     },
     {
-      "parameters": {
-        "content": "## 4. Outcome routing: sales alerts, calendar booking & voicemail callback\nRoutes hot leads to Slack + Gmail, schedules requested callbacks in Google Calendar, and synthesizes a personalized ElevenLabs Flash v2.5 escalation voicemail for urgent support cases.",
-        "height": 680,
-        "width": 1120,
-        "color": 7
-      },
-      "id": "vc200001-0001-4000-8000-000000000005",
-      "name": "Section — Outcome Routing",
+      "id": "v2-st-04",
+      "name": "Sticky Note4",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        3540,
-        60
-      ]
+        2752,
+        176
+      ],
+      "parameters": {
+        "content": "## 4. Score call and log CRM row\n\nRuns an OpenAI AI Agent with a Structured Output Parser to score leads, flag QA issues, and log results.",
+        "width": 720,
+        "height": 592,
+        "color": 7
+      }
     },
     {
-      "parameters": {
-        "content": "## 5. Production error guardrail\nCaptures unhandled webhook or API errors and immediately posts the failing node and execution link to your ops Slack channel.",
-        "height": 240,
-        "width": 960,
-        "color": 3
-      },
-      "id": "vc200001-0001-4000-8000-000000000006",
-      "name": "Section — Error Handling",
+      "id": "v2-st-05",
+      "name": "Sticky Note5",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        140,
-        580
-      ]
+        3536,
+        144
+      ],
+      "parameters": {
+        "content": "## 5. Route by call outcome\n\nSends each triaged call to sales, calendar, or support.",
+        "width": 320,
+        "height": 384,
+        "color": 7
+      }
+    },
+    {
+      "id": "v2-st-06",
+      "name": "Sticky Note6",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        3920,
+        48
+      ],
+      "parameters": {
+        "content": "## 6. Follow up hot leads\n\nAlerts the sales Slack channel and emails an instant personalized recap to high-intent callers.",
+        "width": 544,
+        "height": 336,
+        "color": 7
+      }
+    },
+    {
+      "id": "v2-st-07",
+      "name": "Sticky Note7",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        3920,
+        416
+      ],
+      "parameters": {
+        "content": "## 7. Book confirmed callbacks\n\nSchedules the requested 30-minute callback in Google Calendar and sends a Gmail confirmation.",
+        "width": 544,
+        "height": 336,
+        "color": 7
+      }
+    },
+    {
+      "id": "v2-st-08",
+      "name": "Sticky Note8",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        3920,
+        784
+      ],
+      "parameters": {
+        "content": "## 8. Escalate with voicemail audio\n\nSynthesizes a callback voicemail MP3 via ElevenLabs Flash v2.5 and escalates the case in Slack.",
+        "width": 544,
+        "height": 336,
+        "color": 7
+      }
+    },
+    {
+      "id": "v2-st-09",
+      "name": "Sticky Note9",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        160,
+        624
+      ],
+      "parameters": {
+        "content": "## 9. Handle runtime failures\n\nCatches unhandled webhook or API errors and notifies your ops Slack channel with the failing node.",
+        "width": 752,
+        "height": 352,
+        "color": 7
+      }
     },
     {
       "parameters": {
@@ -105,11 +168,11 @@
         "options": {}
       },
       "id": "vc200001-0002-4000-8000-000000000010",
-      "name": "Receive Voice AI Post-Call Webhook",
+      "name": "When Voice AI Call Completes",
       "type": "n8n-nodes-base.webhook",
       "typeVersion": 2,
       "position": [
-        200,
+        224,
         240
       ]
     },
@@ -147,11 +210,11 @@
         "options": {}
       },
       "id": "vc200001-0002-4000-8000-000000000011",
-      "name": "Set Webhook Secret & Voice Defaults",
+      "name": "Set Webhook Secret and Defaults",
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
       "position": [
-        440,
+        464,
         240
       ]
     },
@@ -179,11 +242,11 @@
         "options": {}
       },
       "id": "vc200001-0002-4000-8000-000000000012",
-      "name": "Validate Webhook Secret",
+      "name": "If Webhook Secret Valid",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2,
       "position": [
-        680,
+        704,
         240
       ]
     },
@@ -196,12 +259,12 @@
         }
       },
       "id": "vc200001-0002-4000-8000-000000000013",
-      "name": "Acknowledge Webhook (200 OK)",
+      "name": "Respond 200 Accepted",
       "type": "n8n-nodes-base.respondToWebhook",
       "typeVersion": 1.1,
       "position": [
-        920,
-        180
+        944,
+        192
       ]
     },
     {
@@ -213,12 +276,12 @@
         }
       },
       "id": "vc200001-0002-4000-8000-000000000014",
-      "name": "Reject Unauthorized (401)",
+      "name": "Respond 401 Unauthorized",
       "type": "n8n-nodes-base.respondToWebhook",
       "typeVersion": 1.1,
       "position": [
-        920,
-        380
+        944,
+        384
       ]
     },
     {
@@ -277,12 +340,12 @@
         "fallbackOutput": "extra"
       },
       "id": "vc200001-0002-4000-8000-000000000015",
-      "name": "Detect Platform (ElevenLabs / Vapi / GHL)",
+      "name": "Route by Voice AI Platform",
       "type": "n8n-nodes-base.switch",
       "typeVersion": 3.2,
       "position": [
-        1220,
-        320
+        1248,
+        384
       ]
     },
     {
@@ -330,12 +393,12 @@
         "options": {}
       },
       "id": "vc200001-0002-4000-8000-000000000016",
-      "name": "Normalize ElevenLabs Call Payload",
+      "name": "Normalize ElevenLabs Payload",
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
       "position": [
-        1500,
-        170
+        1520,
+        224
       ]
     },
     {
@@ -383,12 +446,12 @@
         "options": {}
       },
       "id": "vc200001-0002-4000-8000-000000000017",
-      "name": "Normalize Vapi End-of-Call Report",
+      "name": "Normalize Vapi Payload",
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
       "position": [
-        1500,
-        330
+        1520,
+        384
       ]
     },
     {
@@ -436,12 +499,12 @@
         "options": {}
       },
       "id": "vc200001-0002-4000-8000-000000000018",
-      "name": "Normalize GoHighLevel Voice Payload",
+      "name": "Normalize GoHighLevel Payload",
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
       "position": [
-        1500,
-        490
+        1520,
+        544
       ]
     },
     {
@@ -449,12 +512,12 @@
         "jsCode": "const call = $input.first().json;\nreturn [{\n  json: {\n    platform: String(call.platform || 'Voice AI'),\n    call_id: String(call.call_id || `call-${Date.now()}`),\n    caller_name: String(call.caller_name || 'Unknown Caller'),\n    caller_email: String(call.caller_email || ''),\n    caller_phone: String(call.caller_phone || ''),\n    transcript: String(call.transcript || '').trim(),\n  },\n}];"
       },
       "id": "vc200001-0002-4000-8000-000000000035",
-      "name": "Standardize Call Record",
+      "name": "Build Unified Call Record",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        1800,
-        330
+        1984,
+        352
       ]
     },
     {
@@ -481,13 +544,13 @@
         "options": {}
       },
       "id": "vc200001-0002-4000-8000-000000000019",
-      "name": "Lookup Call ID (Google Sheets)",
+      "name": "Check Call ID in Sheets",
       "type": "n8n-nodes-base.googleSheets",
       "typeVersion": 4.5,
       "alwaysOutputData": true,
       "position": [
-        2080,
-        330
+        2256,
+        352
       ]
     },
     {
@@ -514,30 +577,30 @@
         "options": {}
       },
       "id": "vc200001-0002-4000-8000-000000000020",
-      "name": "Is New Unprocessed Call?",
+      "name": "If Call Not Yet Processed",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2,
       "position": [
-        2360,
-        330
+        2528,
+        352
       ]
     },
     {
       "parameters": {
         "promptType": "define",
-        "text": "={{ `Analyze this AI receptionist call and classify the next operational action.\\n\\nPlatform: ${$('Standardize Call Record').first().json.platform}\\nCaller: ${$('Standardize Call Record').first().json.caller_name}\\nTranscript:\\n${$('Standardize Call Record').first().json.transcript}` }}",
+        "text": "={{ `Analyze this AI receptionist call and classify the next operational action.\\n\\nPlatform: ${$('Build Unified Call Record').first().json.platform}\\nCaller: ${$('Build Unified Call Record').first().json.caller_name}\\nTranscript:\\n${$('Build Unified Call Record').first().json.transcript}` }}",
         "hasOutputParser": true,
         "options": {
           "systemMessage": "You are an operations triage and voice QA analyst. Classify each AI receptionist call into exactly one route: hot_lead, appointment, support_escalation, or general. Score buyer intent 1-100, flag any AI hallucination or dropped-info QA issues, and write a warm 2-sentence callback voicemail script if support_escalation is selected."
         }
       },
       "id": "vc200001-0002-4000-8000-000000000021",
-      "name": "Analyze Transcript & Score Lead (AI Agent)",
+      "name": "AI Call Triage Agent",
       "type": "@n8n/n8n-nodes-langchain.agent",
       "typeVersion": 3.1,
       "position": [
-        2780,
-        240
+        2848,
+        352
       ]
     },
     {
@@ -553,12 +616,12 @@
         }
       },
       "id": "vc200001-0002-4000-8000-000000000022",
-      "name": "OpenAI Chat Model (GPT-4o-mini)",
+      "name": "OpenAI GPT-4o-mini",
       "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
       "typeVersion": 1.3,
       "position": [
-        2720,
-        480
+        2816,
+        592
       ]
     },
     {
@@ -567,12 +630,12 @@
         "jsonSchemaExample": "{\n  \"route\": \"hot_lead\",\n  \"lead_score\": 88,\n  \"sentiment\": \"positive\",\n  \"caller_summary\": \"Homeowner requesting urgent HVAC replacement quote this week.\",\n  \"requested_slot_iso\": \"2026-12-10T15:00:00Z\",\n  \"callback_script\": \"Hi, this is the support team following up on your recent call. We have prioritized your ticket and a specialist will reach out within 15 minutes.\",\n  \"qa_flags\": \"none\"\n}"
       },
       "id": "vc200001-0002-4000-8000-000000000023",
-      "name": "Structured Call Triage Schema",
+      "name": "Call Triage Schema Parser",
       "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
       "typeVersion": 1.3,
       "position": [
-        2980,
-        480
+        3056,
+        592
       ]
     },
     {
@@ -591,11 +654,11 @@
         "columns": {
           "mappingMode": "defineBelow",
           "value": {
-            "Call_ID": "={{ $('Standardize Call Record').first().json.call_id }}",
-            "Platform": "={{ $('Standardize Call Record').first().json.platform }}",
-            "Caller_Name": "={{ $('Standardize Call Record').first().json.caller_name }}",
-            "Caller_Email": "={{ $('Standardize Call Record').first().json.caller_email }}",
-            "Caller_Phone": "={{ $('Standardize Call Record').first().json.caller_phone }}",
+            "Call_ID": "={{ $('Build Unified Call Record').first().json.call_id }}",
+            "Platform": "={{ $('Build Unified Call Record').first().json.platform }}",
+            "Caller_Name": "={{ $('Build Unified Call Record').first().json.caller_name }}",
+            "Caller_Email": "={{ $('Build Unified Call Record').first().json.caller_email }}",
+            "Caller_Phone": "={{ $('Build Unified Call Record').first().json.caller_phone }}",
             "Route": "={{ $json.output.route }}",
             "Lead_Score": "={{ $json.output.lead_score }}",
             "Sentiment": "={{ $json.output.sentiment }}",
@@ -609,12 +672,12 @@
         "options": {}
       },
       "id": "vc200001-0002-4000-8000-000000000024",
-      "name": "Log Call & AI Score (Google Sheets)",
+      "name": "Upsert Call Score in Sheets",
       "type": "n8n-nodes-base.googleSheets",
       "typeVersion": 4.5,
       "position": [
-        3220,
-        240
+        3296,
+        352
       ]
     },
     {
@@ -632,7 +695,7 @@
                 },
                 "conditions": [
                   {
-                    "leftValue": "={{ $('Analyze Transcript & Score Lead (AI Agent)').item.json.output.route }}",
+                    "leftValue": "={{ $('AI Call Triage Agent').item.json.output.route }}",
                     "rightValue": "hot_lead",
                     "operator": {
                       "type": "string",
@@ -655,7 +718,7 @@
                 },
                 "conditions": [
                   {
-                    "leftValue": "={{ $('Analyze Transcript & Score Lead (AI Agent)').item.json.output.route }}",
+                    "leftValue": "={{ $('AI Call Triage Agent').item.json.output.route }}",
                     "rightValue": "appointment",
                     "operator": {
                       "type": "string",
@@ -678,7 +741,7 @@
                 },
                 "conditions": [
                   {
-                    "leftValue": "={{ $('Analyze Transcript & Score Lead (AI Agent)').item.json.output.route }}",
+                    "leftValue": "={{ $('AI Call Triage Agent').item.json.output.route }}",
                     "rightValue": "support_escalation",
                     "operator": {
                       "type": "string",
@@ -700,8 +763,8 @@
       "type": "n8n-nodes-base.switch",
       "typeVersion": 3.2,
       "position": [
-        3620,
-        340
+        3648,
+        352
       ]
     },
     {
@@ -712,32 +775,32 @@
           "value": "YOUR_SALES_SLACK_CHANNEL_ID",
           "mode": "id"
         },
-        "text": "={{ `🔥 Hot Voice AI Lead (Score ${$('Analyze Transcript & Score Lead (AI Agent)').item.json.output.lead_score}/100)\\n• Caller: ${$json.Caller_Name} (${$json.Caller_Phone || $json.Caller_Email})\\n• Source: ${$json.Platform}\\n• Summary: ${$('Analyze Transcript & Score Lead (AI Agent)').item.json.output.caller_summary}` }}",
+        "text": "={{ `🔥 Hot Voice AI Lead (Score ${$('AI Call Triage Agent').item.json.output.lead_score}/100)\\n• Caller: ${$json.Caller_Name} (${$json.Caller_Phone || $json.Caller_Email})\\n• Source: ${$json.Platform}\\n• Summary: ${$('AI Call Triage Agent').item.json.output.caller_summary}` }}",
         "otherOptions": {}
       },
       "id": "vc200001-0002-4000-8000-000000000026",
-      "name": "Alert Sales Channel (Slack)",
+      "name": "Post Hot Lead to Slack",
       "type": "n8n-nodes-base.slack",
       "typeVersion": 2.2,
       "position": [
-        3940,
-        170
+        3984,
+        208
       ]
     },
     {
       "parameters": {
-        "sendTo": "={{ $('Log Call & AI Score (Google Sheets)').item.json.Caller_Email || 'YOUR_SALES_EMAIL' }}",
+        "sendTo": "={{ $('Upsert Call Score in Sheets').item.json.Caller_Email || 'YOUR_SALES_EMAIL' }}",
         "subject": "Thanks for calling — your specialist follow-up",
-        "message": "={{ `Hi ${$('Log Call & AI Score (Google Sheets)').item.json.Caller_Name},\\n\\nThanks for speaking with our AI receptionist. Here is a quick recap of your request:\\n${$('Analyze Transcript & Score Lead (AI Agent)').item.json.output.caller_summary}\\n\\nA team member will follow up shortly.` }}",
+        "message": "={{ `Hi ${$('Upsert Call Score in Sheets').item.json.Caller_Name},\\n\\nThanks for speaking with our AI receptionist. Here is a quick recap of your request:\\n${$('AI Call Triage Agent').item.json.output.caller_summary}\\n\\nA team member will follow up shortly.` }}",
         "options": {}
       },
       "id": "vc200001-0002-4000-8000-000000000027",
-      "name": "Send Instant Sales Follow-Up (Gmail)",
+      "name": "Email Sales Follow-Up",
       "type": "n8n-nodes-base.gmail",
       "typeVersion": 2.1,
       "position": [
-        4280,
-        170
+        4272,
+        208
       ]
     },
     {
@@ -747,42 +810,42 @@
           "value": "primary",
           "mode": "list"
         },
-        "start": "={{ $('Analyze Transcript & Score Lead (AI Agent)').item.json.output.requested_slot_iso }}",
-        "end": "={{ new Date(new Date($('Analyze Transcript & Score Lead (AI Agent)').item.json.output.requested_slot_iso).getTime() + 30 * 60000).toISOString() }}",
+        "start": "={{ $('AI Call Triage Agent').item.json.output.requested_slot_iso }}",
+        "end": "={{ new Date(new Date($('AI Call Triage Agent').item.json.output.requested_slot_iso).getTime() + 30 * 60000).toISOString() }}",
         "additionalFields": {
           "summary": "={{ `Voice AI Callback: ${$json.Caller_Name}` }}",
-          "description": "={{ $('Analyze Transcript & Score Lead (AI Agent)').item.json.output.caller_summary }}"
+          "description": "={{ $('AI Call Triage Agent').item.json.output.caller_summary }}"
         }
       },
       "id": "vc200001-0002-4000-8000-000000000028",
-      "name": "Book Follow-Up Slot (Google Calendar)",
+      "name": "Book Callback on Calendar",
       "type": "n8n-nodes-base.googleCalendar",
       "typeVersion": 1.2,
       "position": [
-        3940,
-        360
+        3984,
+        576
       ]
     },
     {
       "parameters": {
-        "sendTo": "={{ $('Log Call & AI Score (Google Sheets)').item.json.Caller_Email || 'YOUR_BOOKINGS_EMAIL' }}",
+        "sendTo": "={{ $('Upsert Call Score in Sheets').item.json.Caller_Email || 'YOUR_BOOKINGS_EMAIL' }}",
         "subject": "Your callback appointment is confirmed",
-        "message": "={{ `Hi ${$('Log Call & AI Score (Google Sheets)').item.json.Caller_Name},\\n\\nYour callback is scheduled for ${$('Analyze Transcript & Score Lead (AI Agent)').item.json.output.requested_slot_iso}.\\n\\nNotes: ${$('Analyze Transcript & Score Lead (AI Agent)').item.json.output.caller_summary}` }}",
+        "message": "={{ `Hi ${$('Upsert Call Score in Sheets').item.json.Caller_Name},\\n\\nYour callback is scheduled for ${$('AI Call Triage Agent').item.json.output.requested_slot_iso}.\\n\\nNotes: ${$('AI Call Triage Agent').item.json.output.caller_summary}` }}",
         "options": {}
       },
       "id": "vc200001-0002-4000-8000-000000000029",
-      "name": "Send Booking Confirmation (Gmail)",
+      "name": "Email Booking Confirmation",
       "type": "n8n-nodes-base.gmail",
       "typeVersion": 2.1,
       "position": [
-        4280,
-        360
+        4272,
+        576
       ]
     },
     {
       "parameters": {
         "method": "POST",
-        "url": "=https://api.elevenlabs.io/v1/text-to-speech/{{ $('Set Webhook Secret & Voice Defaults').first().json.callback_voice_id }}?optimize_streaming_latency=3",
+        "url": "=https://api.elevenlabs.io/v1/text-to-speech/{{ $('Set Webhook Secret and Defaults').first().json.callback_voice_id }}?optimize_streaming_latency=3",
         "authentication": "genericCredentialType",
         "genericAuthType": "httpHeaderAuth",
         "sendHeaders": true,
@@ -800,7 +863,7 @@
         },
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({ text: $('Analyze Transcript & Score Lead (AI Agent)').item.json.output.callback_script, model_id: $('Set Webhook Secret & Voice Defaults').first().json.elevenlabs_model_id, voice_settings: { stability: 0.58, similarity_boost: 0.78, style: 0.15, use_speaker_boost: true } }) }}",
+        "jsonBody": "={{ JSON.stringify({ text: $('AI Call Triage Agent').item.json.output.callback_script, model_id: $('Set Webhook Secret and Defaults').first().json.elevenlabs_model_id, voice_settings: { stability: 0.58, similarity_boost: 0.78, style: 0.15, use_speaker_boost: true } }) }}",
         "options": {
           "response": {
             "response": {
@@ -811,12 +874,12 @@
         }
       },
       "id": "vc200001-0002-4000-8000-000000000030",
-      "name": "Generate Callback Voicemail MP3 (ElevenLabs)",
+      "name": "Generate Voicemail via ElevenLabs",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        3940,
-        560
+        3984,
+        944
       ]
     },
     {
@@ -827,27 +890,27 @@
           "value": "YOUR_SUPPORT_SLACK_CHANNEL_ID",
           "mode": "id"
         },
-        "text": "={{ `⚠️ Voice AI Support Escalation\\n• Caller: ${$('Log Call & AI Score (Google Sheets)').item.json.Caller_Name} (${$('Log Call & AI Score (Google Sheets)').item.json.Caller_Phone})\\n• Sentiment: ${$('Analyze Transcript & Score Lead (AI Agent)').item.json.output.sentiment}\\n• QA Flags: ${$('Analyze Transcript & Score Lead (AI Agent)').item.json.output.qa_flags}\\n• Summary: ${$('Analyze Transcript & Score Lead (AI Agent)').item.json.output.caller_summary}\\n• Callback Voicemail MP3 rendered via ElevenLabs Flash v2.5.` }}",
+        "text": "={{ `⚠️ Voice AI Support Escalation\\n• Caller: ${$('Upsert Call Score in Sheets').item.json.Caller_Name} (${$('Upsert Call Score in Sheets').item.json.Caller_Phone})\\n• Sentiment: ${$('AI Call Triage Agent').item.json.output.sentiment}\\n• QA Flags: ${$('AI Call Triage Agent').item.json.output.qa_flags}\\n• Summary: ${$('AI Call Triage Agent').item.json.output.caller_summary}\\n• Callback Voicemail MP3 rendered via ElevenLabs Flash v2.5.` }}",
         "otherOptions": {}
       },
       "id": "vc200001-0002-4000-8000-000000000031",
-      "name": "Escalate Support Case (Slack)",
+      "name": "Post Support Escalation to Slack",
       "type": "n8n-nodes-base.slack",
       "typeVersion": 2.2,
       "position": [
-        4280,
-        560
+        4272,
+        944
       ]
     },
     {
       "parameters": {},
       "id": "vc200001-0002-4000-8000-000000000032",
-      "name": "Catch Post-Call Pipeline Errors",
+      "name": "On Post-Call Workflow Error",
       "type": "n8n-nodes-base.errorTrigger",
       "typeVersion": 1,
       "position": [
-        280,
-        690
+        288,
+        800
       ]
     },
     {
@@ -862,152 +925,152 @@
         "otherOptions": {}
       },
       "id": "vc200001-0002-4000-8000-000000000033",
-      "name": "Alert Ops — Webhook Failed (Slack)",
+      "name": "Post Webhook Failure to Slack",
       "type": "n8n-nodes-base.slack",
       "typeVersion": 2.2,
       "position": [
-        660,
-        690
+        640,
+        800
       ]
     }
   ],
   "connections": {
-    "Receive Voice AI Post-Call Webhook": {
+    "When Voice AI Call Completes": {
       "main": [
         [
           {
-            "node": "Set Webhook Secret & Voice Defaults",
+            "node": "Set Webhook Secret and Defaults",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Set Webhook Secret & Voice Defaults": {
+    "Set Webhook Secret and Defaults": {
       "main": [
         [
           {
-            "node": "Validate Webhook Secret",
+            "node": "If Webhook Secret Valid",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Validate Webhook Secret": {
+    "If Webhook Secret Valid": {
       "main": [
         [
           {
-            "node": "Acknowledge Webhook (200 OK)",
+            "node": "Respond 200 Accepted",
             "type": "main",
             "index": 0
           }
         ],
         [
           {
-            "node": "Reject Unauthorized (401)",
+            "node": "Respond 401 Unauthorized",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Acknowledge Webhook (200 OK)": {
+    "Respond 200 Accepted": {
       "main": [
         [
           {
-            "node": "Detect Platform (ElevenLabs / Vapi / GHL)",
+            "node": "Route by Voice AI Platform",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Detect Platform (ElevenLabs / Vapi / GHL)": {
+    "Route by Voice AI Platform": {
       "main": [
         [
           {
-            "node": "Normalize ElevenLabs Call Payload",
+            "node": "Normalize ElevenLabs Payload",
             "type": "main",
             "index": 0
           }
         ],
         [
           {
-            "node": "Normalize Vapi End-of-Call Report",
+            "node": "Normalize Vapi Payload",
             "type": "main",
             "index": 0
           }
         ],
         [
           {
-            "node": "Normalize GoHighLevel Voice Payload",
+            "node": "Normalize GoHighLevel Payload",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Normalize ElevenLabs Call Payload": {
+    "Normalize ElevenLabs Payload": {
       "main": [
         [
           {
-            "node": "Standardize Call Record",
+            "node": "Build Unified Call Record",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Normalize Vapi End-of-Call Report": {
+    "Normalize Vapi Payload": {
       "main": [
         [
           {
-            "node": "Standardize Call Record",
+            "node": "Build Unified Call Record",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Normalize GoHighLevel Voice Payload": {
+    "Normalize GoHighLevel Payload": {
       "main": [
         [
           {
-            "node": "Standardize Call Record",
+            "node": "Build Unified Call Record",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Standardize Call Record": {
+    "Build Unified Call Record": {
       "main": [
         [
           {
-            "node": "Lookup Call ID (Google Sheets)",
+            "node": "Check Call ID in Sheets",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Lookup Call ID (Google Sheets)": {
+    "Check Call ID in Sheets": {
       "main": [
         [
           {
-            "node": "Is New Unprocessed Call?",
+            "node": "If Call Not Yet Processed",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Is New Unprocessed Call?": {
+    "If Call Not Yet Processed": {
       "main": [
         [
           {
-            "node": "Analyze Transcript & Score Lead (AI Agent)",
+            "node": "AI Call Triage Agent",
             "type": "main",
             "index": 0
           }
@@ -1015,40 +1078,40 @@
         []
       ]
     },
-    "OpenAI Chat Model (GPT-4o-mini)": {
+    "OpenAI GPT-4o-mini": {
       "ai_languageModel": [
         [
           {
-            "node": "Analyze Transcript & Score Lead (AI Agent)",
+            "node": "AI Call Triage Agent",
             "type": "ai_languageModel",
             "index": 0
           }
         ]
       ]
     },
-    "Structured Call Triage Schema": {
+    "Call Triage Schema Parser": {
       "ai_outputParser": [
         [
           {
-            "node": "Analyze Transcript & Score Lead (AI Agent)",
+            "node": "AI Call Triage Agent",
             "type": "ai_outputParser",
             "index": 0
           }
         ]
       ]
     },
-    "Analyze Transcript & Score Lead (AI Agent)": {
+    "AI Call Triage Agent": {
       "main": [
         [
           {
-            "node": "Log Call & AI Score (Google Sheets)",
+            "node": "Upsert Call Score in Sheets",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Log Call & AI Score (Google Sheets)": {
+    "Upsert Call Score in Sheets": {
       "main": [
         [
           {
@@ -1063,65 +1126,65 @@
       "main": [
         [
           {
-            "node": "Alert Sales Channel (Slack)",
+            "node": "Post Hot Lead to Slack",
             "type": "main",
             "index": 0
           }
         ],
         [
           {
-            "node": "Book Follow-Up Slot (Google Calendar)",
+            "node": "Book Callback on Calendar",
             "type": "main",
             "index": 0
           }
         ],
         [
           {
-            "node": "Generate Callback Voicemail MP3 (ElevenLabs)",
+            "node": "Generate Voicemail via ElevenLabs",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Alert Sales Channel (Slack)": {
+    "Post Hot Lead to Slack": {
       "main": [
         [
           {
-            "node": "Send Instant Sales Follow-Up (Gmail)",
+            "node": "Email Sales Follow-Up",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Book Follow-Up Slot (Google Calendar)": {
+    "Book Callback on Calendar": {
       "main": [
         [
           {
-            "node": "Send Booking Confirmation (Gmail)",
+            "node": "Email Booking Confirmation",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Generate Callback Voicemail MP3 (ElevenLabs)": {
+    "Generate Voicemail via ElevenLabs": {
       "main": [
         [
           {
-            "node": "Escalate Support Case (Slack)",
+            "node": "Post Support Escalation to Slack",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Catch Post-Call Pipeline Errors": {
+    "On Post-Call Workflow Error": {
       "main": [
         [
           {
-            "node": "Alert Ops — Webhook Failed (Slack)",
+            "node": "Post Webhook Failure to Slack",
             "type": "main",
             "index": 0
           }

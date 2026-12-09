@@ -1,967 +1,8 @@
 {
-  "name": "Audit n8n Workflows & GitHub Repos for Retiring ElevenLabs Voices (Dec 31, 2026) with AI Migration Planner",
-  "nodes": [
-    {
-      "parameters": {
-        "content": "## ElevenLabs Dec-31 Legacy Voice Audit & AI Migration Planner\n\n### How it works\nElevenLabs retires 19 default premade voice IDs (including Brian, Liam, Sarah, Eric, George, and Matilda) on December 31, 2026. This workflow audits your n8n instance and optional GitHub repository so breaking voice IDs are caught and migrated before production calls fail:\n\n1. Runs weekly on a schedule (or on demand), loads audit options, and fetches the live retirement map from `https://aivoicedb.com/dec-31.json`.\n2. Scans all workflows in your n8n instance via the n8n API node and optionally searches a GitHub repository in parallel.\n3. Deduplicates findings; if clean, posts an all-clear Slack digest. If retiring IDs are found, loops one target at a time through an OpenAI AI Agent with a Structured Output Parser.\n4. Routes active/production matches (`critical`) to GitHub Issues, Slack, and Gmail, logs inactive matches (`warning`) to Google Sheets without duplicates, and catches runtime errors via a dedicated Error Trigger.\n\n### Setup\n1. Connect **n8n API**, **OpenAI**, **GitHub**, **Google Sheets**, **Slack**, and **Gmail** credentials on their respective nodes.\n2. Update **Set Audit Target & Options** with your GitHub owner/repo (or set `scan_github` to `false` for n8n-only audits).\n3. Set your Google Sheet ID (`Audit_Log` tab with columns `Finding_Key`, `Source`, `Target_Name`, `Active`, `Old_Voice`, `Old_Voice_ID`, `Replacement_Name`, `Replacement_ID`, `Severity`, `Migration_Plan`), Slack Channel ID, and recipient email.\n\n### Customization\nToggle `prefer_paid_library_upgrades` in **Set Audit Target & Options** to prioritize paid Voice Library upgrades alongside official free-tier Infinity replacements.",
-        "height": 760,
-        "width": 500,
-        "color": 1
-      },
-      "id": "d3100001-0001-4000-8000-000000000001",
-      "name": "Overview & Setup Guide",
-      "type": "n8n-nodes-base.stickyNote",
-      "typeVersion": 1,
-      "position": [
-        -420,
-        60
-      ]
-    },
-    {
-      "parameters": {
-        "content": "## 1. Triggers, audit options & live Dec-31 rulebook\nRun manually for an instant audit or weekly on Monday mornings. Fetches the up-to-date list of retiring default and legacy ElevenLabs voice IDs with official Infinity replacements.",
-        "height": 460,
-        "width": 820,
-        "color": 7
-      },
-      "id": "d3100001-0001-4000-8000-000000000002",
-      "name": "Section — Triggers & Rulebook",
-      "type": "n8n-nodes-base.stickyNote",
-      "typeVersion": 1,
-      "position": [
-        140,
-        60
-      ]
-    },
-    {
-      "parameters": {
-        "content": "## 2. Parallel scanners: n8n instance + optional GitHub repo\nTop branch inspects every workflow JSON in your n8n instance. Bottom branch optionally searches a GitHub repository for hardcoded ElevenLabs voice IDs, then merges both streams into one normalized schema.",
-        "height": 520,
-        "width": 1120,
-        "color": 7
-      },
-      "id": "d3100001-0001-4000-8000-000000000003",
-      "name": "Section — Parallel Scanners",
-      "type": "n8n-nodes-base.stickyNote",
-      "typeVersion": 1,
-      "position": [
-        1020,
-        60
-      ]
-    },
-    {
-      "parameters": {
-        "content": "## 3. Deduplicate, batch & generate structured AI migration plans\nDeduplicates matches, posts an all-clear Slack notice when 0 retiring IDs exist, and otherwise batches each affected workflow/file through an AI Agent paired with a Structured Output Parser.",
-        "height": 620,
-        "width": 1180,
-        "color": 7
-      },
-      "id": "d3100001-0001-4000-8000-000000000004",
-      "name": "Section — AI Migration Planner",
-      "type": "n8n-nodes-base.stickyNote",
-      "typeVersion": 1,
-      "position": [
-        2200,
-        60
-      ]
-    },
-    {
-      "parameters": {
-        "content": "## 4. Severity routing, GitHub ticketing & deduplicated tracking\nActive production workflows (`critical`) automatically open a GitHub migration issue, ping Slack, and email engineering. Inactive drafts (`warning`) upsert cleanly into Google Sheets, and loop completion posts a final summary.",
-        "height": 620,
-        "width": 1200,
-        "color": 7
-      },
-      "id": "d3100001-0001-4000-8000-000000000005",
-      "name": "Section — Severity Routing & Reporting",
-      "type": "n8n-nodes-base.stickyNote",
-      "typeVersion": 1,
-      "position": [
-        3440,
-        60
-      ]
-    },
-    {
-      "parameters": {
-        "content": "## 5. Production error guardrail\nCaptures unexpected API or credential failures anywhere in this audit workflow and notifies your ops Slack channel with the failing node name and execution URL.",
-        "height": 260,
-        "width": 820,
-        "color": 3
-      },
-      "id": "d3100001-0001-4000-8000-000000000006",
-      "name": "Section — Error Handling",
-      "type": "n8n-nodes-base.stickyNote",
-      "typeVersion": 1,
-      "position": [
-        140,
-        580
-      ]
-    },
-    {
-      "parameters": {
-        "content": "## Credential & Dec-31 Migration Notes\n- **No API key required** for `https://aivoicedb.com/dec-31.json` (public read-only JSON endpoint maintained by AIVoiceDB, an independent catalog not affiliated with ElevenLabs).\n- **Free-tier safe:** Official ElevenLabs Infinity replacements (e.g., Sawyer for Brian, Lawrence for Liam, Talia for Sarah) work on free & paid plans with zero Voice Library surcharge.\n- **Zero hardcoded secrets:** Configure n8n API, GitHub, OpenAI, Google Sheets, Slack, and Gmail via n8n's native credential selector.",
-        "height": 220,
-        "width": 1120,
-        "color": 4
-      },
-      "id": "d3100001-0001-4000-8000-000000000007",
-      "name": "Info — Credentials & Dec-31 Reference",
-      "type": "n8n-nodes-base.stickyNote",
-      "typeVersion": 1,
-      "position": [
-        1020,
-        620
-      ]
-    },
-    {
-      "parameters": {
-        "rule": {
-          "interval": [
-            {
-              "field": "weeks",
-              "weeksInterval": 1,
-              "triggerAtDay": [
-                1
-              ],
-              "triggerAtHour": 9
-            }
-          ]
-        }
-      },
-      "id": "d3100001-0002-4000-8000-000000000010",
-      "name": "Weekly Audit Schedule",
-      "type": "n8n-nodes-base.scheduleTrigger",
-      "typeVersion": 1.2,
-      "position": [
-        200,
-        210
-      ]
-    },
-    {
-      "parameters": {},
-      "id": "d3100001-0002-4000-8000-000000000011",
-      "name": "Run Audit On Demand",
-      "type": "n8n-nodes-base.manualTrigger",
-      "typeVersion": 1,
-      "position": [
-        200,
-        380
-      ]
-    },
-    {
-      "parameters": {
-        "assignments": {
-          "assignments": [
-            {
-              "id": "opt-scan-gh",
-              "name": "scan_github",
-              "value": true,
-              "type": "boolean"
-            },
-            {
-              "id": "opt-gh-owner",
-              "name": "github_owner",
-              "value": "YOUR_GITHUB_ORG",
-              "type": "string"
-            },
-            {
-              "id": "opt-gh-repo",
-              "name": "github_repo",
-              "value": "YOUR_REPO_NAME",
-              "type": "string"
-            },
-            {
-              "id": "opt-paid-pref",
-              "name": "prefer_paid_library_upgrades",
-              "value": false,
-              "type": "boolean"
-            },
-            {
-              "id": "opt-include-inactive",
-              "name": "include_inactive_workflows",
-              "value": true,
-              "type": "boolean"
-            }
-          ]
-        },
-        "options": {}
-      },
-      "id": "d3100001-0002-4000-8000-000000000012",
-      "name": "Set Audit Target & Options",
-      "type": "n8n-nodes-base.set",
-      "typeVersion": 3.4,
-      "position": [
-        480,
-        290
-      ]
-    },
-    {
-      "parameters": {
-        "method": "GET",
-        "url": "https://aivoicedb.com/dec-31.json",
-        "options": {
-          "timeout": 15000
-        }
-      },
-      "id": "d3100001-0002-4000-8000-000000000013",
-      "name": "Fetch Live Dec-31 Retirement Map (AIVoiceDB)",
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.2,
-      "position": [
-        740,
-        290
-      ]
-    },
-    {
-      "parameters": {
-        "resource": "workflow",
-        "operation": "getAll"
-      },
-      "id": "d3100001-0002-4000-8000-000000000014",
-      "name": "List All n8n Workflows",
-      "type": "n8n-nodes-base.n8n",
-      "typeVersion": 1,
-      "position": [
-        1100,
-        210
-      ]
-    },
-    {
-      "parameters": {
-        "jsCode": "const cfg = $('Set Audit Target & Options').first().json;\nconst mapData = $('Fetch Live Dec-31 Retirement Map (AIVoiceDB)').first().json;\nconst workflows = $input.all().map((item) => item.json);\n\nconst retiring = Array.isArray(mapData.retiring_default_voices) ? mapData.retiring_default_voices : [];\nconst legacy = Array.isArray(mapData.legacy_premade_voices) ? mapData.legacy_premade_voices : [];\n\nconst catalog = [\n  ...retiring.map((v) => ({\n    voice_name: v.name,\n    old_voice_id: v.old_voice_id,\n    cutoff_date: v.cutoff_date || mapData.cutoff_date || '2026-12-31',\n    original_vibe: v.original_vibe || '',\n    infinity_name: v.official_infinity_replacement?.name || '',\n    infinity_id: v.official_infinity_replacement?.voice_id || '',\n    paid_upgrades: v.curated_paid_library_upgrades || [],\n    guide_url: v.migration_guide_url || 'https://aivoicedb.com/dec-31',\n    category: 'retiring_default',\n  })),\n  ...legacy.map((v) => ({\n    voice_name: v.name,\n    old_voice_id: v.old_voice_id,\n    cutoff_date: 'Already retired (legacy premade)',\n    original_vibe: v.note || '',\n    infinity_name: v.suggested_infinity_name || '',\n    infinity_id: v.suggested_infinity_id || '',\n    paid_upgrades: [],\n    guide_url: 'https://aivoicedb.com/dec-31',\n    category: 'legacy_premade',\n  })),\n];\n\nconst findings = [];\nfor (const wf of workflows) {\n  if (String(wf.id || '') === String($workflow.id || '')) continue;\n  if (!cfg.include_inactive_workflows && !wf.active) continue;\n  const nodes = Array.isArray(wf.nodes) ? wf.nodes : [];\n  for (const entry of catalog) {\n    if (!entry.old_voice_id) continue;\n    const matchedNodes = nodes\n      .filter((n) => n.type !== 'n8n-nodes-base.stickyNote' && JSON.stringify(n.parameters || {}).includes(entry.old_voice_id))\n      .map((n) => n.name);\n    if (matchedNodes.length > 0) {\n      findings.push({\n        json: {\n          finding_key: `n8n:${wf.id}:${entry.old_voice_id}`,\n          source: 'n8n_instance',\n          target_id: String(wf.id || ''),\n          target_name: wf.name || 'Unnamed Workflow',\n          is_active: Boolean(wf.active),\n          severity: wf.active ? 'critical' : 'warning',\n          matched_nodes: matchedNodes.join(', '),\n          old_voice_name: entry.voice_name,\n          old_voice_id: entry.old_voice_id,\n          cutoff_date: entry.cutoff_date,\n          original_vibe: entry.original_vibe,\n          infinity_replacement_name: entry.infinity_name,\n          infinity_replacement_id: entry.infinity_id,\n          paid_upgrades: entry.paid_upgrades.slice(0, 3),\n          migration_guide_url: entry.guide_url,\n          prefer_paid_library_upgrades: Boolean(cfg.prefer_paid_library_upgrades),\n        },\n      });\n    }\n  }\n}\n\nreturn findings.length > 0 ? findings : [{ json: { _empty_scan: true, source: 'n8n_instance', scanned_count: workflows.length } }];"
-      },
-      "id": "d3100001-0002-4000-8000-000000000015",
-      "name": "Scan n8n Nodes for Retiring Voice IDs",
-      "type": "n8n-nodes-base.code",
-      "typeVersion": 2,
-      "position": [
-        1420,
-        210
-      ]
-    },
-    {
-      "parameters": {
-        "conditions": {
-          "options": {
-            "caseSensitive": true,
-            "leftValue": "",
-            "typeValidation": "strict"
-          },
-          "conditions": [
-            {
-              "id": "gh-enabled",
-              "leftValue": "={{ $('Set Audit Target & Options').first().json.scan_github }}",
-              "rightValue": true,
-              "operator": {
-                "type": "boolean",
-                "operation": "equals"
-              }
-            },
-            {
-              "id": "gh-owner-set",
-              "leftValue": "={{ $('Set Audit Target & Options').first().json.github_owner }}",
-              "rightValue": "YOUR_GITHUB_ORG",
-              "operator": {
-                "type": "string",
-                "operation": "notEquals"
-              }
-            }
-          ],
-          "combinator": "and"
-        },
-        "options": {}
-      },
-      "id": "d3100001-0002-4000-8000-000000000016",
-      "name": "Check GitHub Scan Enabled?",
-      "type": "n8n-nodes-base.if",
-      "typeVersion": 2,
-      "position": [
-        1100,
-        410
-      ]
-    },
-    {
-      "parameters": {
-        "method": "GET",
-        "url": "=https://api.github.com/search/code?q=repo:{{ $('Set Audit Target & Options').first().json.github_owner }}/{{ $('Set Audit Target & Options').first().json.github_repo }}+elevenlabs&per_page=30",
-        "authentication": "predefinedCredentialType",
-        "nodeCredentialType": "githubApi",
-        "sendHeaders": true,
-        "headerParameters": {
-          "parameters": [
-            {
-              "name": "Accept",
-              "value": "application/vnd.github.text-match+json"
-            }
-          ]
-        },
-        "options": {
-          "timeout": 15000
-        }
-      },
-      "id": "d3100001-0002-4000-8000-000000000017",
-      "name": "Search GitHub Repo Code (Voice IDs)",
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.2,
-      "position": [
-        1380,
-        410
-      ]
-    },
-    {
-      "parameters": {
-        "jsCode": "const cfg = $('Set Audit Target & Options').first().json;\nconst mapData = $('Fetch Live Dec-31 Retirement Map (AIVoiceDB)').first().json;\nconst items = Array.isArray($input.first().json.items) ? $input.first().json.items : [];\n\nconst retiring = Array.isArray(mapData.retiring_default_voices) ? mapData.retiring_default_voices : [];\nconst legacy = Array.isArray(mapData.legacy_premade_voices) ? mapData.legacy_premade_voices : [];\n\nconst catalog = [\n  ...retiring.map((v) => ({\n    voice_name: v.name,\n    old_voice_id: v.old_voice_id,\n    cutoff_date: v.cutoff_date || '2026-12-31',\n    original_vibe: v.original_vibe || '',\n    infinity_name: v.official_infinity_replacement?.name || '',\n    infinity_id: v.official_infinity_replacement?.voice_id || '',\n    paid_upgrades: v.curated_paid_library_upgrades || [],\n    guide_url: v.migration_guide_url || 'https://aivoicedb.com/dec-31',\n  })),\n  ...legacy.map((v) => ({\n    voice_name: v.name,\n    old_voice_id: v.old_voice_id,\n    cutoff_date: 'Already retired (legacy premade)',\n    original_vibe: v.note || '',\n    infinity_name: v.suggested_infinity_name || '',\n    infinity_id: v.suggested_infinity_id || '',\n    paid_upgrades: [],\n    guide_url: 'https://aivoicedb.com/dec-31',\n  })),\n];\n\nconst findings = [];\nfor (const file of items) {\n  const textBlob = JSON.stringify(file.text_matches || []);\n  for (const entry of catalog) {\n    if (entry.old_voice_id && textBlob.includes(entry.old_voice_id)) {\n      findings.push({\n        json: {\n          finding_key: `github:${cfg.github_owner}/${cfg.github_repo}:${file.path}:${entry.old_voice_id}`,\n          source: 'github_repo',\n          target_id: file.html_url || file.path,\n          target_name: `${cfg.github_owner}/${cfg.github_repo}/${file.path}`,\n          is_active: true,\n          severity: 'critical',\n          matched_nodes: file.path,\n          old_voice_name: entry.voice_name,\n          old_voice_id: entry.old_voice_id,\n          cutoff_date: entry.cutoff_date,\n          original_vibe: entry.original_vibe,\n          infinity_replacement_name: entry.infinity_name,\n          infinity_replacement_id: entry.infinity_id,\n          paid_upgrades: entry.paid_upgrades.slice(0, 3),\n          migration_guide_url: entry.guide_url,\n          prefer_paid_library_upgrades: Boolean(cfg.prefer_paid_library_upgrades),\n        },\n      });\n    }\n  }\n}\n\nreturn findings.length > 0 ? findings : [{ json: { _empty_scan: true, source: 'github_repo', scanned_count: items.length } }];"
-      },
-      "id": "d3100001-0002-4000-8000-000000000018",
-      "name": "Scan GitHub Matches for Retiring IDs",
-      "type": "n8n-nodes-base.code",
-      "typeVersion": 2,
-      "position": [
-        1660,
-        410
-      ]
-    },
-    {
-      "parameters": {
-        "mode": "append"
-      },
-      "id": "d3100001-0002-4000-8000-000000000019",
-      "name": "Merge n8n & GitHub Audit Findings",
-      "type": "n8n-nodes-base.merge",
-      "typeVersion": 3,
-      "position": [
-        1940,
-        300
-      ]
-    },
-    {
-      "parameters": {
-        "jsCode": "const raw = $input.all().map((i) => i.json);\nconst seen = new Set();\nconst uniqueFindings = [];\n\nfor (const item of raw) {\n  if (item._empty_scan || !item.finding_key) continue;\n  if (seen.has(item.finding_key)) continue;\n  seen.add(item.finding_key);\n  uniqueFindings.push({\n    json: {\n      ...item,\n      has_findings: true,\n      audit_timestamp: new Date().toISOString(),\n    },\n  });\n}\n\nif (uniqueFindings.length === 0) {\n  return [{\n    json: {\n      has_findings: false,\n      finding_count: 0,\n      audit_timestamp: new Date().toISOString(),\n    },\n  }];\n}\n\nreturn uniqueFindings.map((f) => ({\n  json: {\n    ...f.json,\n    finding_count: uniqueFindings.length,\n  },\n}));"
-      },
-      "id": "d3100001-0002-4000-8000-000000000020",
-      "name": "Deduplicate & Summarize Findings",
-      "type": "n8n-nodes-base.code",
-      "typeVersion": 2,
-      "position": [
-        2260,
-        240
-      ]
-    },
-    {
-      "parameters": {
-        "conditions": {
-          "options": {
-            "caseSensitive": true,
-            "leftValue": "",
-            "typeValidation": "strict"
-          },
-          "conditions": [
-            {
-              "id": "has-findings-check",
-              "leftValue": "={{ $json.has_findings }}",
-              "rightValue": true,
-              "operator": {
-                "type": "boolean",
-                "operation": "equals"
-              }
-            }
-          ],
-          "combinator": "and"
-        },
-        "options": {}
-      },
-      "id": "d3100001-0002-4000-8000-000000000021",
-      "name": "Any Retiring Voices Found?",
-      "type": "n8n-nodes-base.if",
-      "typeVersion": 2,
-      "position": [
-        2520,
-        240
-      ]
-    },
-    {
-      "parameters": {
-        "select": "channel",
-        "channelId": {
-          "__rl": true,
-          "value": "YOUR_SLACK_CHANNEL_ID",
-          "mode": "id"
-        },
-        "text": "={{ `✅ ElevenLabs Dec-31 Voice Audit passed (${$json.audit_timestamp}): 0 retiring or legacy premade voice IDs detected across scanned workflows.` }}",
-        "otherOptions": {}
-      },
-      "id": "d3100001-0002-4000-8000-000000000022",
-      "name": "Post All-Clear Digest (Slack)",
-      "type": "n8n-nodes-base.slack",
-      "typeVersion": 2.2,
-      "position": [
-        2520,
-        500
-      ]
-    },
-    {
-      "parameters": {
-        "batchSize": 1,
-        "options": {}
-      },
-      "id": "d3100001-0002-4000-8000-000000000023",
-      "name": "Process Affected Targets in Batches",
-      "type": "n8n-nodes-base.splitInBatches",
-      "typeVersion": 3,
-      "position": [
-        2780,
-        240
-      ]
-    },
-    {
-      "parameters": {
-        "promptType": "define",
-        "text": "={{ `Create a concise, actionable ElevenLabs Dec-31 migration plan for this finding:\\n\\nSource: ${$json.source}\\nTarget: ${$json.target_name} (active: ${$json.is_active})\\nAffected nodes/file: ${$json.matched_nodes}\\nRetiring voice: ${$json.old_voice_name} (${$json.old_voice_id}) — cutoff: ${$json.cutoff_date}\\nOriginal vibe: ${$json.original_vibe}\\nOfficial free-tier Infinity replacement: ${$json.infinity_replacement_name} (${$json.infinity_replacement_id})\\nPaid Voice Library upgrades: ${JSON.stringify($json.paid_upgrades)}\\nPrefer paid library upgrade: ${$json.prefer_paid_library_upgrades}\\nReference guide: ${$json.migration_guide_url}` }}",
-        "hasOutputParser": true,
-        "options": {
-          "systemMessage": "You are a senior DevOps and Voice AI migration engineer. Produce exact, zero-fluff migration instructions for replacing retiring ElevenLabs premade voice IDs. Always preserve exact 20-character voice IDs verbatim and recommend eleven_flash_v2_5 for low-latency agents or eleven_v4 for narration/content."
-        }
-      },
-      "id": "d3100001-0002-4000-8000-000000000024",
-      "name": "Draft Migration Plan (AI Agent)",
-      "type": "@n8n/n8n-nodes-langchain.agent",
-      "typeVersion": 3.1,
-      "position": [
-        3080,
-        240
-      ]
-    },
-    {
-      "parameters": {
-        "model": {
-          "__rl": true,
-          "value": "gpt-4o-mini",
-          "mode": "list",
-          "cachedResultName": "gpt-4o-mini"
-        },
-        "options": {
-          "temperature": 0.2
-        }
-      },
-      "id": "d3100001-0002-4000-8000-000000000025",
-      "name": "OpenAI Chat Model (GPT-4o-mini)",
-      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
-      "typeVersion": 1.3,
-      "position": [
-        2960,
-        500
-      ]
-    },
-    {
-      "parameters": {
-        "schemaType": "fromJson",
-        "jsonSchemaExample": "{\n  \"severity\": \"critical\",\n  \"recommended_voice_name\": \"Lawrence - Bright and Informative\",\n  \"recommended_voice_id\": \"ktkP7Nsj67dw2zcplQYt\",\n  \"model_recommendation\": \"eleven_flash_v2_5\",\n  \"issue_title\": \"Migrate retiring ElevenLabs voice Liam before Dec 31, 2026\",\n  \"migration_steps\": \"1. Open node. 2. Swap the retiring voice ID with ktkP7Nsj67dw2zcplQYt. 3. Test playback.\",\n  \"rollback_note\": \"Keep original workflow export until voice quality is verified.\"\n}"
-      },
-      "id": "d3100001-0002-4000-8000-000000000026",
-      "name": "Structured Migration Schema",
-      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
-      "typeVersion": 1.3,
-      "position": [
-        3200,
-        500
-      ]
-    },
-    {
-      "parameters": {
-        "mode": "rules",
-        "rules": {
-          "values": [
-            {
-              "conditions": {
-                "options": {
-                  "caseSensitive": true,
-                  "leftValue": "",
-                  "typeValidation": "strict",
-                  "version": 2
-                },
-                "conditions": [
-                  {
-                    "leftValue": "={{ $('Process Affected Targets in Batches').item.json.severity }}",
-                    "rightValue": "critical",
-                    "operator": {
-                      "type": "string",
-                      "operation": "equals"
-                    }
-                  }
-                ],
-                "combinator": "and"
-              },
-              "renameOutput": true,
-              "outputKey": "Critical (Active)"
-            },
-            {
-              "conditions": {
-                "options": {
-                  "caseSensitive": true,
-                  "leftValue": "",
-                  "typeValidation": "strict",
-                  "version": 2
-                },
-                "conditions": [
-                  {
-                    "leftValue": "={{ $('Process Affected Targets in Batches').item.json.severity }}",
-                    "rightValue": "warning",
-                    "operator": {
-                      "type": "string",
-                      "operation": "equals"
-                    }
-                  }
-                ],
-                "combinator": "and"
-              },
-              "renameOutput": true,
-              "outputKey": "Warning (Inactive)"
-            }
-          ]
-        },
-        "fallbackOutput": "none"
-      },
-      "id": "d3100001-0002-4000-8000-000000000027",
-      "name": "Route by Risk Severity",
-      "type": "n8n-nodes-base.switch",
-      "typeVersion": 3.2,
-      "position": [
-        3500,
-        240
-      ]
-    },
-    {
-      "parameters": {
-        "resource": "issue",
-        "operation": "create",
-        "owner": "={{ $('Set Audit Target & Options').first().json.github_owner }}",
-        "repository": "={{ $('Set Audit Target & Options').first().json.github_repo }}",
-        "title": "={{ $json.output.issue_title }}",
-        "body": "={{ `### ElevenLabs Dec-31 Retirement Finding\\n- **Target:** ${$('Process Affected Targets in Batches').item.json.target_name}\\n- **Nodes / File:** ${$('Process Affected Targets in Batches').item.json.matched_nodes}\\n- **Retiring Voice:** ${$('Process Affected Targets in Batches').item.json.old_voice_name} (\\`${$('Process Affected Targets in Batches').item.json.old_voice_id}\\`)\\n- **Recommended Replacement:** ${$json.output.recommended_voice_name} (\\`${$json.output.recommended_voice_id}\\`)\\n- **Suggested Model:** \\`${$json.output.model_recommendation}\\`\\n\\n### Migration Steps\\n${$json.output.migration_steps}\\n\\n### Rollback Note\\n${$json.output.rollback_note}\\n\\nReference: ${$('Process Affected Targets in Batches').item.json.migration_guide_url}` }}"
-      },
-      "id": "d3100001-0002-4000-8000-000000000028",
-      "name": "Create Migration Issue (GitHub)",
-      "type": "n8n-nodes-base.github",
-      "typeVersion": 1,
-      "position": [
-        3800,
-        180
-      ]
-    },
-    {
-      "parameters": {
-        "select": "channel",
-        "channelId": {
-          "__rl": true,
-          "value": "YOUR_SLACK_CHANNEL_ID",
-          "mode": "id"
-        },
-        "text": "={{ `🚨 CRITICAL ElevenLabs Dec-31 Audit Finding\\n• Target: ${$('Process Affected Targets in Batches').item.json.target_name}\\n• Affected: ${$('Process Affected Targets in Batches').item.json.matched_nodes}\\n• Retiring ID: ${$('Process Affected Targets in Batches').item.json.old_voice_name} (${$('Process Affected Targets in Batches').item.json.old_voice_id})\\n• Drop-in Replacement: ${$('Draft Migration Plan (AI Agent)').item.json.output.recommended_voice_name} (${$('Draft Migration Plan (AI Agent)').item.json.output.recommended_voice_id})\\n• GitHub Issue: ${$json.html_url || 'Created'}` }}",
-        "otherOptions": {}
-      },
-      "id": "d3100001-0002-4000-8000-000000000029",
-      "name": "Send Urgent Cutoff Alert (Slack)",
-      "type": "n8n-nodes-base.slack",
-      "typeVersion": 2.2,
-      "position": [
-        4080,
-        180
-      ]
-    },
-    {
-      "parameters": {
-        "sendTo": "YOUR_RECIPIENT_EMAIL",
-        "subject": "={{ `[Action Required] ${$('Draft Migration Plan (AI Agent)').item.json.output.issue_title}` }}",
-        "message": "={{ `Active workflow or repo file uses a retiring ElevenLabs voice ID.\\n\\nTarget: ${$('Process Affected Targets in Batches').item.json.target_name}\\nAffected nodes/file: ${$('Process Affected Targets in Batches').item.json.matched_nodes}\\nOld Voice: ${$('Process Affected Targets in Batches').item.json.old_voice_name} (${$('Process Affected Targets in Batches').item.json.old_voice_id})\\nReplacement: ${$('Draft Migration Plan (AI Agent)').item.json.output.recommended_voice_name} (${$('Draft Migration Plan (AI Agent)').item.json.output.recommended_voice_id})\\n\\nSteps:\\n${$('Draft Migration Plan (AI Agent)').item.json.output.migration_steps}\\n\\nGuide: ${$('Process Affected Targets in Batches').item.json.migration_guide_url}` }}",
-        "options": {}
-      },
-      "id": "d3100001-0002-4000-8000-000000000030",
-      "name": "Send Executive Migration Email (Gmail)",
-      "type": "n8n-nodes-base.gmail",
-      "typeVersion": 2.1,
-      "position": [
-        4360,
-        180
-      ]
-    },
-    {
-      "parameters": {
-        "operation": "appendOrUpdate",
-        "documentId": {
-          "__rl": true,
-          "value": "YOUR_GOOGLE_SHEET_ID",
-          "mode": "id"
-        },
-        "sheetName": {
-          "__rl": true,
-          "value": "Audit_Log",
-          "mode": "name"
-        },
-        "columns": {
-          "mappingMode": "defineBelow",
-          "value": {
-            "Finding_Key": "={{ $('Process Affected Targets in Batches').item.json.finding_key }}",
-            "Source": "={{ $('Process Affected Targets in Batches').item.json.source }}",
-            "Target_Name": "={{ $('Process Affected Targets in Batches').item.json.target_name }}",
-            "Active": "={{ $('Process Affected Targets in Batches').item.json.is_active }}",
-            "Old_Voice": "={{ $('Process Affected Targets in Batches').item.json.old_voice_name }}",
-            "Old_Voice_ID": "={{ $('Process Affected Targets in Batches').item.json.old_voice_id }}",
-            "Replacement_Name": "={{ $('Draft Migration Plan (AI Agent)').item.json.output.recommended_voice_name }}",
-            "Replacement_ID": "={{ $('Draft Migration Plan (AI Agent)').item.json.output.recommended_voice_id }}",
-            "Severity": "={{ $('Process Affected Targets in Batches').item.json.severity }}",
-            "Migration_Plan": "={{ $('Draft Migration Plan (AI Agent)').item.json.output.migration_steps }}"
-          },
-          "matchingColumns": [
-            "Finding_Key"
-          ]
-        },
-        "options": {}
-      },
-      "id": "d3100001-0002-4000-8000-000000000031",
-      "name": "Log to Migration Tracker (Google Sheets)",
-      "type": "n8n-nodes-base.googleSheets",
-      "typeVersion": 4.5,
-      "position": [
-        3800,
-        380
-      ]
-    },
-    {
-      "parameters": {
-        "select": "channel",
-        "channelId": {
-          "__rl": true,
-          "value": "YOUR_SLACK_CHANNEL_ID",
-          "mode": "id"
-        },
-        "text": "={{ `📋 ElevenLabs Dec-31 Audit run finished. All affected workflows/files have been ticketed or logged to Audit_Log.` }}",
-        "otherOptions": {}
-      },
-      "id": "d3100001-0002-4000-8000-000000000032",
-      "name": "Post Audit Complete Summary (Slack)",
-      "type": "n8n-nodes-base.slack",
-      "typeVersion": 2.2,
-      "position": [
-        3800,
-        540
-      ]
-    },
-    {
-      "parameters": {},
-      "id": "d3100001-0002-4000-8000-000000000033",
-      "name": "Catch Workflow Runtime Errors",
-      "type": "n8n-nodes-base.errorTrigger",
-      "typeVersion": 1,
-      "position": [
-        260,
-        700
-      ]
-    },
-    {
-      "parameters": {
-        "select": "channel",
-        "channelId": {
-          "__rl": true,
-          "value": "YOUR_SLACK_CHANNEL_ID",
-          "mode": "id"
-        },
-        "text": "={{ `❌ ElevenLabs Dec-31 Audit workflow failed\\n• Workflow: ${$json.workflow?.name || 'Audit Scanner'}\\n• Node: ${$json.execution?.lastNodeExecuted || 'Unknown'}\\n• Error: ${$json.execution?.error?.message || 'Check execution logs'}\\n• Execution URL: ${$json.execution?.url || 'N/A'}` }}",
-        "otherOptions": {}
-      },
-      "id": "d3100001-0002-4000-8000-000000000034",
-      "name": "Alert Ops on Audit Failure (Slack)",
-      "type": "n8n-nodes-base.slack",
-      "typeVersion": 2.2,
-      "position": [
-        600,
-        700
-      ]
-    }
-  ],
-  "connections": {
-    "Weekly Audit Schedule": {
-      "main": [
-        [
-          {
-            "node": "Set Audit Target & Options",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Run Audit On Demand": {
-      "main": [
-        [
-          {
-            "node": "Set Audit Target & Options",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Set Audit Target & Options": {
-      "main": [
-        [
-          {
-            "node": "Fetch Live Dec-31 Retirement Map (AIVoiceDB)",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Fetch Live Dec-31 Retirement Map (AIVoiceDB)": {
-      "main": [
-        [
-          {
-            "node": "List All n8n Workflows",
-            "type": "main",
-            "index": 0
-          },
-          {
-            "node": "Check GitHub Scan Enabled?",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "List All n8n Workflows": {
-      "main": [
-        [
-          {
-            "node": "Scan n8n Nodes for Retiring Voice IDs",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Scan n8n Nodes for Retiring Voice IDs": {
-      "main": [
-        [
-          {
-            "node": "Merge n8n & GitHub Audit Findings",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Check GitHub Scan Enabled?": {
-      "main": [
-        [
-          {
-            "node": "Search GitHub Repo Code (Voice IDs)",
-            "type": "main",
-            "index": 0
-          }
-        ],
-        [
-          {
-            "node": "Merge n8n & GitHub Audit Findings",
-            "type": "main",
-            "index": 1
-          }
-        ]
-      ]
-    },
-    "Search GitHub Repo Code (Voice IDs)": {
-      "main": [
-        [
-          {
-            "node": "Scan GitHub Matches for Retiring IDs",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Scan GitHub Matches for Retiring IDs": {
-      "main": [
-        [
-          {
-            "node": "Merge n8n & GitHub Audit Findings",
-            "type": "main",
-            "index": 1
-          }
-        ]
-      ]
-    },
-    "Merge n8n & GitHub Audit Findings": {
-      "main": [
-        [
-          {
-            "node": "Deduplicate & Summarize Findings",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Deduplicate & Summarize Findings": {
-      "main": [
-        [
-          {
-            "node": "Any Retiring Voices Found?",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Any Retiring Voices Found?": {
-      "main": [
-        [
-          {
-            "node": "Process Affected Targets in Batches",
-            "type": "main",
-            "index": 0
-          }
-        ],
-        [
-          {
-            "node": "Post All-Clear Digest (Slack)",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Process Affected Targets in Batches": {
-      "main": [
-        [
-          {
-            "node": "Post Audit Complete Summary (Slack)",
-            "type": "main",
-            "index": 0
-          }
-        ],
-        [
-          {
-            "node": "Draft Migration Plan (AI Agent)",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "OpenAI Chat Model (GPT-4o-mini)": {
-      "ai_languageModel": [
-        [
-          {
-            "node": "Draft Migration Plan (AI Agent)",
-            "type": "ai_languageModel",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Structured Migration Schema": {
-      "ai_outputParser": [
-        [
-          {
-            "node": "Draft Migration Plan (AI Agent)",
-            "type": "ai_outputParser",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Draft Migration Plan (AI Agent)": {
-      "main": [
-        [
-          {
-            "node": "Route by Risk Severity",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Route by Risk Severity": {
-      "main": [
-        [
-          {
-            "node": "Create Migration Issue (GitHub)",
-            "type": "main",
-            "index": 0
-          }
-        ],
-        [
-          {
-            "node": "Log to Migration Tracker (Google Sheets)",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Create Migration Issue (GitHub)": {
-      "main": [
-        [
-          {
-            "node": "Send Urgent Cutoff Alert (Slack)",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Send Urgent Cutoff Alert (Slack)": {
-      "main": [
-        [
-          {
-            "node": "Send Executive Migration Email (Gmail)",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Send Executive Migration Email (Gmail)": {
-      "main": [
-        [
-          {
-            "node": "Log to Migration Tracker (Google Sheets)",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Log to Migration Tracker (Google Sheets)": {
-      "main": [
-        [
-          {
-            "node": "Process Affected Targets in Batches",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Catch Workflow Runtime Errors": {
-      "main": [
-        [
-          {
-            "node": "Alert Ops on Audit Failure (Slack)",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    }
-  },
-  "active": false,
-  "settings": {
-    "executionOrder": "v1"
-  },
   "meta": {
     "templateCredsSetupCompleted": false
   },
+  "name": "Audit n8n Workflows & GitHub Repos for Retiring ElevenLabs Voices (Dec 31, 2026) with AI Migration Planner",
   "tags": [
     {
       "name": "elevenlabs"
@@ -978,5 +19,1027 @@
     {
       "name": "slack"
     }
-  ]
+  ],
+  "nodes": [
+    {
+      "id": "st-00-overview-0000-4000-8000-000000000000",
+      "name": "Sticky Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -464,
+        48
+      ],
+      "parameters": {
+        "content": "## Audit ElevenLabs voice deprecation across n8n & GitHub\n\n### How it works\n\n1. Triggers weekly on Monday at 9 AM (or manually), loads audit options, and fetches the live retirement map from `https://aivoicedb.com/dec-31.json`.\n2. Scans every workflow in your n8n instance via the n8n API node and optionally searches a GitHub repo for retiring ElevenLabs voice IDs.\n3. Merges and deduplicates matches, posting an all-clear Slack notice when no retiring voices exist.\n4. Batches each affected target through an OpenAI AI Agent with a Structured Output Parser to draft exact replacement IDs and migration steps.\n5. Opens GitHub Issues plus Slack and Gmail alerts for active production hits, logs every finding to Google Sheets, and alerts ops on runtime errors.\n\n### Setup steps\n\n- [ ] Connect credentials for **n8n API**, **OpenAI**, **GitHub**, **Google Sheets**, **Slack**, and **Gmail**.\n- [ ] Update **Set Audit Parameters** with your GitHub org/repo (or set `scan_github` to `false` for n8n-only audits).\n- [ ] Create an `Audit_Log` sheet tab with column `Finding_Key` and configure your Sheet ID, Slack channel IDs, and recipient email.\n- [ ] Click **When Manually Triggered** to run your first audit and verify alerts.\n\n### Customization\n\nToggle `prefer_paid_library_upgrades` or `include_inactive_workflows` in **Set Audit Parameters**, or adjust severity routing in **Route by Risk Level**.",
+        "width": 544,
+        "height": 928
+      }
+    },
+    {
+      "id": "st-01-config-0000-4000-8000-000000000001",
+      "name": "Sticky Note1",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        160,
+        48
+      ],
+      "parameters": {
+        "content": "## 1. Start audit configuration\n\nScheduled and manual triggers load audit options and fetch the live Dec-31 retirement map from AIVoiceDB.",
+        "width": 752,
+        "height": 528,
+        "color": 7
+      }
+    },
+    {
+      "id": "st-02-scann8n-0000-4000-8000-000000000002",
+      "name": "Sticky Note2",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1056,
+        48
+      ],
+      "parameters": {
+        "content": "## 2. Scan n8n workflows\n\nLists every workflow in your n8n instance and inspects node parameters for retiring ElevenLabs voice IDs.",
+        "width": 544,
+        "height": 368,
+        "color": 7
+      }
+    },
+    {
+      "id": "st-03-scangh-0000-4000-8000-000000000003",
+      "name": "Sticky Note3",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1056,
+        464
+      ],
+      "parameters": {
+        "content": "## 3. Scan GitHub repository\n\nChecks if GitHub scanning is enabled, searches code for ElevenLabs IDs, and matches them against the retirement map.",
+        "width": 784,
+        "height": 352,
+        "color": 7
+      }
+    },
+    {
+      "id": "st-04-merge-0000-4000-8000-000000000004",
+      "name": "Sticky Note4",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1920,
+        80
+      ],
+      "parameters": {
+        "content": "## 4. Consolidate audit findings\n\nMerges n8n and GitHub scan streams, removes duplicate findings, and summarizes affected workflows.",
+        "width": 528,
+        "height": 352,
+        "color": 7
+      }
+    },
+    {
+      "id": "st-05-decide-0000-4000-8000-000000000005",
+      "name": "Sticky Note5",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        2512,
+        48
+      ],
+      "parameters": {
+        "content": "## 5. Decide audit outcome\n\nPosts an all-clear Slack digest when clean, or sends matches to batch planning.",
+        "width": 320,
+        "height": 640,
+        "color": 7
+      }
+    },
+    {
+      "id": "st-06-aiplan-0000-4000-8000-000000000006",
+      "name": "Sticky Note6",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        2896,
+        80
+      ],
+      "parameters": {
+        "content": "## 6. Generate AI migration plans\n\nLoops through affected targets one by one using an AI Agent and Structured Output Parser to build exact migration checklists.",
+        "width": 688,
+        "height": 608,
+        "color": 7
+      }
+    },
+    {
+      "id": "st-07-route-0000-4000-8000-000000000007",
+      "name": "Sticky Note7",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        3648,
+        48
+      ],
+      "parameters": {
+        "content": "## 7. Route high-risk items\n\nSplits active production hits from inactive drafts and opens a GitHub Issue for critical items.",
+        "width": 528,
+        "height": 368,
+        "color": 7
+      }
+    },
+    {
+      "id": "st-08-notify-0000-4000-8000-000000000008",
+      "name": "Sticky Note8",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        4240,
+        48
+      ],
+      "parameters": {
+        "content": "## 8. Notify urgent stakeholders\n\nSends immediate Slack and Gmail cutoff alerts for active production workflows using retiring voices.",
+        "width": 528,
+        "height": 368,
+        "color": 7
+      }
+    },
+    {
+      "id": "st-09-track-0000-4000-8000-000000000009",
+      "name": "Sticky Note9",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        3648,
+        464
+      ],
+      "parameters": {
+        "content": "## 9. Track and close audit\n\nUpserts every finding into Google Sheets without duplicates, loops remaining items, and posts a final Slack summary.",
+        "width": 528,
+        "height": 368,
+        "color": 7
+      }
+    },
+    {
+      "id": "st-10-errors-0000-4000-8000-000000000010",
+      "name": "Sticky Note10",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        160,
+        624
+      ],
+      "parameters": {
+        "content": "## 10. Handle runtime failures\n\nCatches unexpected API or credential errors anywhere in the workflow and alerts ops in Slack.",
+        "width": 752,
+        "height": 352,
+        "color": 7
+      }
+    },
+    {
+      "id": "d3100001-0002-4000-8000-000000000010",
+      "name": "When Weekly Audit at 9am",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "position": [
+        224,
+        224
+      ],
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "weeks",
+              "triggerAtDay": [
+                1
+              ],
+              "triggerAtHour": 9,
+              "weeksInterval": 1
+            }
+          ]
+        }
+      },
+      "typeVersion": 1.2
+    },
+    {
+      "id": "d3100001-0002-4000-8000-000000000011",
+      "name": "When Manually Triggered",
+      "type": "n8n-nodes-base.manualTrigger",
+      "position": [
+        224,
+        384
+      ],
+      "parameters": {},
+      "typeVersion": 1
+    },
+    {
+      "id": "d3100001-0002-4000-8000-000000000012",
+      "name": "Set Audit Parameters",
+      "type": "n8n-nodes-base.set",
+      "position": [
+        496,
+        304
+      ],
+      "parameters": {
+        "options": {},
+        "assignments": {
+          "assignments": [
+            {
+              "id": "opt-scan-gh",
+              "name": "scan_github",
+              "type": "boolean",
+              "value": true
+            },
+            {
+              "id": "opt-gh-owner",
+              "name": "github_owner",
+              "type": "string",
+              "value": "YOUR_GITHUB_ORG"
+            },
+            {
+              "id": "opt-gh-repo",
+              "name": "github_repo",
+              "type": "string",
+              "value": "YOUR_REPO_NAME"
+            },
+            {
+              "id": "opt-paid-pref",
+              "name": "prefer_paid_library_upgrades",
+              "type": "boolean",
+              "value": false
+            },
+            {
+              "id": "opt-include-inactive",
+              "name": "include_inactive_workflows",
+              "type": "boolean",
+              "value": true
+            }
+          ]
+        }
+      },
+      "typeVersion": 3.4
+    },
+    {
+      "id": "d3100001-0002-4000-8000-000000000013",
+      "name": "Fetch Retirement Map from AIVoiceDB",
+      "type": "n8n-nodes-base.httpRequest",
+      "position": [
+        752,
+        304
+      ],
+      "parameters": {
+        "url": "https://aivoicedb.com/dec-31.json",
+        "method": "GET",
+        "options": {
+          "timeout": 15000
+        }
+      },
+      "typeVersion": 4.2
+    },
+    {
+      "id": "d3100001-0002-4000-8000-000000000014",
+      "name": "List n8n Workflows",
+      "type": "n8n-nodes-base.n8n",
+      "position": [
+        1120,
+        224
+      ],
+      "parameters": {
+        "resource": "workflow",
+        "operation": "getAll"
+      },
+      "typeVersion": 1
+    },
+    {
+      "id": "d3100001-0002-4000-8000-000000000015",
+      "name": "Scan n8n for Retiring Voices",
+      "type": "n8n-nodes-base.code",
+      "position": [
+        1424,
+        224
+      ],
+      "parameters": {
+        "jsCode": "const cfg = $('Set Audit Parameters').first().json;\nconst mapData = $('Fetch Retirement Map from AIVoiceDB').first().json;\nconst workflows = $input.all().map((item) => item.json);\n\nconst retiring = Array.isArray(mapData.retiring_default_voices) ? mapData.retiring_default_voices : [];\nconst legacy = Array.isArray(mapData.legacy_premade_voices) ? mapData.legacy_premade_voices : [];\n\nconst catalog = [\n  ...retiring.map((v) => ({\n    voice_name: v.name,\n    old_voice_id: v.old_voice_id,\n    cutoff_date: v.cutoff_date || mapData.cutoff_date || '2026-12-31',\n    original_vibe: v.original_vibe || '',\n    infinity_name: v.official_infinity_replacement?.name || '',\n    infinity_id: v.official_infinity_replacement?.voice_id || '',\n    paid_upgrades: v.curated_paid_library_upgrades || [],\n    guide_url: v.migration_guide_url || 'https://aivoicedb.com/dec-31',\n    category: 'retiring_default',\n  })),\n  ...legacy.map((v) => ({\n    voice_name: v.name,\n    old_voice_id: v.old_voice_id,\n    cutoff_date: 'Already retired (legacy premade)',\n    original_vibe: v.note || '',\n    infinity_name: v.suggested_infinity_name || '',\n    infinity_id: v.suggested_infinity_id || '',\n    paid_upgrades: [],\n    guide_url: 'https://aivoicedb.com/dec-31',\n    category: 'legacy_premade',\n  })),\n];\n\nconst findings = [];\nfor (const wf of workflows) {\n  if (String(wf.id || '') === String($workflow.id || '')) continue;\n  if (!cfg.include_inactive_workflows && !wf.active) continue;\n  const nodes = Array.isArray(wf.nodes) ? wf.nodes : [];\n  for (const entry of catalog) {\n    if (!entry.old_voice_id) continue;\n    const matchedNodes = nodes\n      .filter((n) => n.type !== 'n8n-nodes-base.stickyNote' && JSON.stringify(n.parameters || {}).includes(entry.old_voice_id))\n      .map((n) => n.name);\n    if (matchedNodes.length > 0) {\n      findings.push({\n        json: {\n          finding_key: `n8n:${wf.id}:${entry.old_voice_id}`,\n          source: 'n8n_instance',\n          target_id: String(wf.id || ''),\n          target_name: wf.name || 'Unnamed Workflow',\n          is_active: Boolean(wf.active),\n          severity: wf.active ? 'critical' : 'warning',\n          matched_nodes: matchedNodes.join(', '),\n          old_voice_name: entry.voice_name,\n          old_voice_id: entry.old_voice_id,\n          cutoff_date: entry.cutoff_date,\n          original_vibe: entry.original_vibe,\n          infinity_replacement_name: entry.infinity_name,\n          infinity_replacement_id: entry.infinity_id,\n          paid_upgrades: entry.paid_upgrades.slice(0, 3),\n          migration_guide_url: entry.guide_url,\n          prefer_paid_library_upgrades: Boolean(cfg.prefer_paid_library_upgrades),\n        },\n      });\n    }\n  }\n}\n\nreturn findings.length > 0 ? findings : [{ json: { _empty_scan: true, source: 'n8n_instance', scanned_count: workflows.length } }];"
+      },
+      "typeVersion": 2
+    },
+    {
+      "id": "d3100001-0002-4000-8000-000000000016",
+      "name": "If GitHub Scan Enabled",
+      "type": "n8n-nodes-base.if",
+      "position": [
+        1120,
+        624
+      ],
+      "parameters": {
+        "options": {},
+        "conditions": {
+          "options": {
+            "leftValue": "",
+            "caseSensitive": true,
+            "typeValidation": "strict"
+          },
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "gh-enabled",
+              "operator": {
+                "type": "boolean",
+                "operation": "equals"
+              },
+              "leftValue": "={{ $('Set Audit Parameters').first().json.scan_github }}",
+              "rightValue": true
+            },
+            {
+              "id": "gh-owner-set",
+              "operator": {
+                "type": "string",
+                "operation": "notEquals"
+              },
+              "leftValue": "={{ $('Set Audit Parameters').first().json.github_owner }}",
+              "rightValue": "YOUR_GITHUB_ORG"
+            }
+          ]
+        }
+      },
+      "typeVersion": 2
+    },
+    {
+      "id": "d3100001-0002-4000-8000-000000000017",
+      "name": "Fetch GitHub Repo Voice IDs",
+      "type": "n8n-nodes-base.httpRequest",
+      "position": [
+        1392,
+        624
+      ],
+      "parameters": {
+        "url": "=https://api.github.com/search/code?q=repo:{{ $('Set Audit Parameters').first().json.github_owner }}/{{ $('Set Audit Parameters').first().json.github_repo }}+elevenlabs&per_page=30",
+        "method": "GET",
+        "options": {
+          "timeout": 15000
+        },
+        "sendHeaders": true,
+        "authentication": "predefinedCredentialType",
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Accept",
+              "value": "application/vnd.github.text-match+json"
+            }
+          ]
+        },
+        "nodeCredentialType": "githubApi"
+      },
+      "typeVersion": 4.2
+    },
+    {
+      "id": "d3100001-0002-4000-8000-000000000018",
+      "name": "Scan GitHub for Retiring Voices",
+      "type": "n8n-nodes-base.code",
+      "position": [
+        1664,
+        624
+      ],
+      "parameters": {
+        "jsCode": "const cfg = $('Set Audit Parameters').first().json;\nconst mapData = $('Fetch Retirement Map from AIVoiceDB').first().json;\nconst items = Array.isArray($input.first().json.items) ? $input.first().json.items : [];\n\nconst retiring = Array.isArray(mapData.retiring_default_voices) ? mapData.retiring_default_voices : [];\nconst legacy = Array.isArray(mapData.legacy_premade_voices) ? mapData.legacy_premade_voices : [];\n\nconst catalog = [\n  ...retiring.map((v) => ({\n    voice_name: v.name,\n    old_voice_id: v.old_voice_id,\n    cutoff_date: v.cutoff_date || '2026-12-31',\n    original_vibe: v.original_vibe || '',\n    infinity_name: v.official_infinity_replacement?.name || '',\n    infinity_id: v.official_infinity_replacement?.voice_id || '',\n    paid_upgrades: v.curated_paid_library_upgrades || [],\n    guide_url: v.migration_guide_url || 'https://aivoicedb.com/dec-31',\n  })),\n  ...legacy.map((v) => ({\n    voice_name: v.name,\n    old_voice_id: v.old_voice_id,\n    cutoff_date: 'Already retired (legacy premade)',\n    original_vibe: v.note || '',\n    infinity_name: v.suggested_infinity_name || '',\n    infinity_id: v.suggested_infinity_id || '',\n    paid_upgrades: [],\n    guide_url: 'https://aivoicedb.com/dec-31',\n  })),\n];\n\nconst findings = [];\nfor (const file of items) {\n  const textBlob = JSON.stringify(file.text_matches || []);\n  for (const entry of catalog) {\n    if (entry.old_voice_id && textBlob.includes(entry.old_voice_id)) {\n      findings.push({\n        json: {\n          finding_key: `github:${cfg.github_owner}/${cfg.github_repo}:${file.path}:${entry.old_voice_id}`,\n          source: 'github_repo',\n          target_id: file.html_url || file.path,\n          target_name: `${cfg.github_owner}/${cfg.github_repo}/${file.path}`,\n          is_active: true,\n          severity: 'critical',\n          matched_nodes: file.path,\n          old_voice_name: entry.voice_name,\n          old_voice_id: entry.old_voice_id,\n          cutoff_date: entry.cutoff_date,\n          original_vibe: entry.original_vibe,\n          infinity_replacement_name: entry.infinity_name,\n          infinity_replacement_id: entry.infinity_id,\n          paid_upgrades: entry.paid_upgrades.slice(0, 3),\n          migration_guide_url: entry.guide_url,\n          prefer_paid_library_upgrades: Boolean(cfg.prefer_paid_library_upgrades),\n        },\n      });\n    }\n  }\n}\n\nreturn findings.length > 0 ? findings : [{ json: { _empty_scan: true, source: 'github_repo', scanned_count: items.length } }];"
+      },
+      "typeVersion": 2
+    },
+    {
+      "id": "d3100001-0002-4000-8000-000000000019",
+      "name": "Merge Audit Findings",
+      "type": "n8n-nodes-base.merge",
+      "position": [
+        1984,
+        256
+      ],
+      "parameters": {
+        "mode": "append"
+      },
+      "typeVersion": 3
+    },
+    {
+      "id": "d3100001-0002-4000-8000-000000000020",
+      "name": "Summarize and Deduplicate Results",
+      "type": "n8n-nodes-base.code",
+      "position": [
+        2272,
+        256
+      ],
+      "parameters": {
+        "jsCode": "const raw = $input.all().map((i) => i.json);\nconst seen = new Set();\nconst uniqueFindings = [];\n\nfor (const item of raw) {\n  if (item._empty_scan || !item.finding_key) continue;\n  if (seen.has(item.finding_key)) continue;\n  seen.add(item.finding_key);\n  uniqueFindings.push({\n    json: {\n      ...item,\n      has_findings: true,\n      audit_timestamp: new Date().toISOString(),\n    },\n  });\n}\n\nif (uniqueFindings.length === 0) {\n  return [{\n    json: {\n      has_findings: false,\n      finding_count: 0,\n      audit_timestamp: new Date().toISOString(),\n    },\n  }];\n}\n\nreturn uniqueFindings.map((f) => ({\n  json: {\n    ...f.json,\n    finding_count: uniqueFindings.length,\n  },\n}));"
+      },
+      "typeVersion": 2
+    },
+    {
+      "id": "d3100001-0002-4000-8000-000000000021",
+      "name": "If Retiring Voices Found",
+      "type": "n8n-nodes-base.if",
+      "position": [
+        2624,
+        256
+      ],
+      "parameters": {
+        "options": {},
+        "conditions": {
+          "options": {
+            "leftValue": "",
+            "caseSensitive": true,
+            "typeValidation": "strict"
+          },
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "has-findings-check",
+              "operator": {
+                "type": "boolean",
+                "operation": "equals"
+              },
+              "leftValue": "={{ $json.has_findings }}",
+              "rightValue": true
+            }
+          ]
+        }
+      },
+      "typeVersion": 2
+    },
+    {
+      "id": "d3100001-0002-4000-8000-000000000022",
+      "name": "Post All-Clear on Slack",
+      "type": "n8n-nodes-base.slack",
+      "position": [
+        2624,
+        512
+      ],
+      "parameters": {
+        "text": "={{ `✅ ElevenLabs Dec-31 Voice Audit passed (${$json.audit_timestamp}): 0 retiring or legacy premade voice IDs detected across scanned workflows.` }}",
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "YOUR_SLACK_CHANNEL_ID"
+        },
+        "otherOptions": {}
+      },
+      "typeVersion": 2.2
+    },
+    {
+      "id": "d3100001-0002-4000-8000-000000000023",
+      "name": "Batch Process Affected Targets",
+      "type": "n8n-nodes-base.splitInBatches",
+      "position": [
+        2960,
+        256
+      ],
+      "parameters": {
+        "options": {},
+        "batchSize": 1
+      },
+      "typeVersion": 3
+    },
+    {
+      "id": "d3100001-0002-4000-8000-000000000024",
+      "name": "AI Migration Planner",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "position": [
+        3248,
+        256
+      ],
+      "parameters": {
+        "text": "={{ `Create a concise, actionable ElevenLabs Dec-31 migration plan for this finding:\\n\\nSource: ${$json.source}\\nTarget: ${$json.target_name} (active: ${$json.is_active})\\nAffected nodes/file: ${$json.matched_nodes}\\nRetiring voice: ${$json.old_voice_name} (${$json.old_voice_id}) — cutoff: ${$json.cutoff_date}\\nOriginal vibe: ${$json.original_vibe}\\nOfficial free-tier Infinity replacement: ${$json.infinity_replacement_name} (${$json.infinity_replacement_id})\\nPaid Voice Library upgrades: ${JSON.stringify($json.paid_upgrades)}\\nPrefer paid library upgrade: ${$json.prefer_paid_library_upgrades}\\nReference guide: ${$json.migration_guide_url}` }}",
+        "options": {
+          "systemMessage": "You are a senior DevOps and Voice AI migration engineer. Produce exact, zero-fluff migration instructions for replacing retiring ElevenLabs premade voice IDs. Always preserve exact 20-character voice IDs verbatim and recommend eleven_flash_v2_5 for low-latency agents or eleven_v4 for narration/content."
+        },
+        "promptType": "define",
+        "hasOutputParser": true
+      },
+      "typeVersion": 3.1
+    },
+    {
+      "id": "d3100001-0002-4000-8000-000000000025",
+      "name": "OpenAI GPT-4o-mini",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "position": [
+        3184,
+        512
+      ],
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-4o-mini",
+          "cachedResultName": "gpt-4o-mini"
+        },
+        "options": {
+          "temperature": 0.2
+        }
+      },
+      "typeVersion": 1.3
+    },
+    {
+      "id": "d3100001-0002-4000-8000-000000000026",
+      "name": "Migration Schema Parser",
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "position": [
+        3424,
+        512
+      ],
+      "parameters": {
+        "schemaType": "fromJson",
+        "jsonSchemaExample": "{\n  \"severity\": \"critical\",\n  \"recommended_voice_name\": \"Lawrence - Bright and Informative\",\n  \"recommended_voice_id\": \"ktkP7Nsj67dw2zcplQYt\",\n  \"model_recommendation\": \"eleven_flash_v2_5\",\n  \"issue_title\": \"Migrate retiring ElevenLabs voice Liam before Dec 31, 2026\",\n  \"migration_steps\": \"1. Open node. 2. Swap the retiring voice ID with ktkP7Nsj67dw2zcplQYt. 3. Test playback.\",\n  \"rollback_note\": \"Keep original workflow export until voice quality is verified.\"\n}"
+      },
+      "typeVersion": 1.3
+    },
+    {
+      "id": "d3100001-0002-4000-8000-000000000027",
+      "name": "Route by Risk Level",
+      "type": "n8n-nodes-base.switch",
+      "position": [
+        3712,
+        240
+      ],
+      "parameters": {
+        "mode": "rules",
+        "rules": {
+          "values": [
+            {
+              "outputKey": "Critical (Active)",
+              "conditions": {
+                "options": {
+                  "version": 2,
+                  "leftValue": "",
+                  "caseSensitive": true,
+                  "typeValidation": "strict"
+                },
+                "combinator": "and",
+                "conditions": [
+                  {
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "leftValue": "={{ $('Batch Process Affected Targets').item.json.severity }}",
+                    "rightValue": "critical"
+                  }
+                ]
+              },
+              "renameOutput": true
+            },
+            {
+              "outputKey": "Warning (Inactive)",
+              "conditions": {
+                "options": {
+                  "version": 2,
+                  "leftValue": "",
+                  "caseSensitive": true,
+                  "typeValidation": "strict"
+                },
+                "combinator": "and",
+                "conditions": [
+                  {
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "leftValue": "={{ $('Batch Process Affected Targets').item.json.severity }}",
+                    "rightValue": "warning"
+                  }
+                ]
+              },
+              "renameOutput": true
+            }
+          ]
+        },
+        "fallbackOutput": "none"
+      },
+      "typeVersion": 3.2
+    },
+    {
+      "id": "d3100001-0002-4000-8000-000000000028",
+      "name": "Log Migration Issue on GitHub",
+      "type": "n8n-nodes-base.github",
+      "position": [
+        4000,
+        240
+      ],
+      "parameters": {
+        "body": "={{ `### ElevenLabs Dec-31 Retirement Finding\\n- **Target:** ${$('Batch Process Affected Targets').item.json.target_name}\\n- **Nodes / File:** ${$('Batch Process Affected Targets').item.json.matched_nodes}\\n- **Retiring Voice:** ${$('Batch Process Affected Targets').item.json.old_voice_name} (\\`${$('Batch Process Affected Targets').item.json.old_voice_id}\\`)\\n- **Recommended Replacement:** ${$json.output.recommended_voice_name} (\\`${$json.output.recommended_voice_id}\\`)\\n- **Suggested Model:** \\`${$json.output.model_recommendation}\\`\\n\\n### Migration Steps\\n${$json.output.migration_steps}\\n\\n### Rollback Note\\n${$json.output.rollback_note}\\n\\nReference: ${$('Batch Process Affected Targets').item.json.migration_guide_url}` }}",
+        "owner": "={{ $('Set Audit Parameters').first().json.github_owner }}",
+        "title": "={{ $json.output.issue_title }}",
+        "resource": "issue",
+        "operation": "create",
+        "repository": "={{ $('Set Audit Parameters').first().json.github_repo }}"
+      },
+      "typeVersion": 1
+    },
+    {
+      "id": "d3100001-0002-4000-8000-000000000029",
+      "name": "Post Urgent Alert on Slack",
+      "type": "n8n-nodes-base.slack",
+      "position": [
+        4304,
+        240
+      ],
+      "parameters": {
+        "text": "={{ `🚨 CRITICAL ElevenLabs Dec-31 Audit Finding\\n• Target: ${$('Batch Process Affected Targets').item.json.target_name}\\n• Affected: ${$('Batch Process Affected Targets').item.json.matched_nodes}\\n• Retiring ID: ${$('Batch Process Affected Targets').item.json.old_voice_name} (${$('Batch Process Affected Targets').item.json.old_voice_id})\\n• Drop-in Replacement: ${$('AI Migration Planner').item.json.output.recommended_voice_name} (${$('AI Migration Planner').item.json.output.recommended_voice_id})\\n• GitHub Issue: ${$json.html_url || 'Created'}` }}",
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "YOUR_SLACK_CHANNEL_ID"
+        },
+        "otherOptions": {}
+      },
+      "typeVersion": 2.2
+    },
+    {
+      "id": "d3100001-0002-4000-8000-000000000030",
+      "name": "Email Executive Migration Notice",
+      "type": "n8n-nodes-base.gmail",
+      "position": [
+        4592,
+        240
+      ],
+      "parameters": {
+        "sendTo": "YOUR_RECIPIENT_EMAIL",
+        "message": "={{ `Active workflow or repo file uses a retiring ElevenLabs voice ID.\\n\\nTarget: ${$('Batch Process Affected Targets').item.json.target_name}\\nAffected nodes/file: ${$('Batch Process Affected Targets').item.json.matched_nodes}\\nOld Voice: ${$('Batch Process Affected Targets').item.json.old_voice_name} (${$('Batch Process Affected Targets').item.json.old_voice_id})\\nReplacement: ${$('AI Migration Planner').item.json.output.recommended_voice_name} (${$('AI Migration Planner').item.json.output.recommended_voice_id})\\n\\nSteps:\\n${$('AI Migration Planner').item.json.output.migration_steps}\\n\\nGuide: ${$('Batch Process Affected Targets').item.json.migration_guide_url}` }}",
+        "options": {},
+        "subject": "={{ `[Action Required] ${$('AI Migration Planner').item.json.output.issue_title}` }}"
+      },
+      "typeVersion": 2.1
+    },
+    {
+      "id": "d3100001-0002-4000-8000-000000000031",
+      "name": "Append to Migration Tracker Sheets",
+      "type": "n8n-nodes-base.googleSheets",
+      "position": [
+        3712,
+        640
+      ],
+      "parameters": {
+        "columns": {
+          "value": {
+            "Active": "={{ $('Batch Process Affected Targets').item.json.is_active }}",
+            "Source": "={{ $('Batch Process Affected Targets').item.json.source }}",
+            "Severity": "={{ $('Batch Process Affected Targets').item.json.severity }}",
+            "Old_Voice": "={{ $('Batch Process Affected Targets').item.json.old_voice_name }}",
+            "Finding_Key": "={{ $('Batch Process Affected Targets').item.json.finding_key }}",
+            "Target_Name": "={{ $('Batch Process Affected Targets').item.json.target_name }}",
+            "Old_Voice_ID": "={{ $('Batch Process Affected Targets').item.json.old_voice_id }}",
+            "Migration_Plan": "={{ $('AI Migration Planner').item.json.output.migration_steps }}",
+            "Replacement_ID": "={{ $('AI Migration Planner').item.json.output.recommended_voice_id }}",
+            "Replacement_Name": "={{ $('AI Migration Planner').item.json.output.recommended_voice_name }}"
+          },
+          "mappingMode": "defineBelow",
+          "matchingColumns": [
+            "Finding_Key"
+          ]
+        },
+        "options": {},
+        "operation": "appendOrUpdate",
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Audit_Log"
+        },
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "YOUR_GOOGLE_SHEET_ID"
+        }
+      },
+      "typeVersion": 4.5
+    },
+    {
+      "id": "d3100001-0002-4000-8000-000000000032",
+      "name": "Post Completion Summary on Slack",
+      "type": "n8n-nodes-base.slack",
+      "position": [
+        4000,
+        640
+      ],
+      "parameters": {
+        "text": "={{ `📋 ElevenLabs Dec-31 Audit run finished. All affected workflows/files have been ticketed or logged to Audit_Log.` }}",
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "YOUR_SLACK_CHANNEL_ID"
+        },
+        "otherOptions": {}
+      },
+      "typeVersion": 2.2
+    },
+    {
+      "id": "d3100001-0002-4000-8000-000000000033",
+      "name": "On Workflow Runtime Error",
+      "type": "n8n-nodes-base.errorTrigger",
+      "position": [
+        288,
+        800
+      ],
+      "parameters": {},
+      "typeVersion": 1
+    },
+    {
+      "id": "d3100001-0002-4000-8000-000000000034",
+      "name": "Post Ops Alert on Audit Failure",
+      "type": "n8n-nodes-base.slack",
+      "position": [
+        640,
+        800
+      ],
+      "parameters": {
+        "text": "={{ `❌ ElevenLabs Dec-31 Audit workflow failed\\n• Workflow: ${$json.workflow?.name || 'Audit Scanner'}\\n• Node: ${$json.execution?.lastNodeExecuted || 'Unknown'}\\n• Error: ${$json.execution?.error?.message || 'Check execution logs'}\\n• Execution URL: ${$json.execution?.url || 'N/A'}` }}",
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "YOUR_SLACK_CHANNEL_ID"
+        },
+        "otherOptions": {}
+      },
+      "typeVersion": 2.2
+    }
+  ],
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "connections": {
+    "When Manually Triggered": {
+      "main": [
+        [
+          {
+            "node": "Set Audit Parameters",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "When Weekly Audit at 9am": {
+      "main": [
+        [
+          {
+            "node": "Set Audit Parameters",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "List n8n Workflows": {
+      "main": [
+        [
+          {
+            "node": "Scan n8n for Retiring Voices",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Route by Risk Level": {
+      "main": [
+        [
+          {
+            "node": "Log Migration Issue on GitHub",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Append to Migration Tracker Sheets",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If Retiring Voices Found": {
+      "main": [
+        [
+          {
+            "node": "Batch Process Affected Targets",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Post All-Clear on Slack",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If GitHub Scan Enabled": {
+      "main": [
+        [
+          {
+            "node": "Fetch GitHub Repo Voice IDs",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Merge Audit Findings",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Set Audit Parameters": {
+      "main": [
+        [
+          {
+            "node": "Fetch Retirement Map from AIVoiceDB",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Migration Schema Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "AI Migration Planner",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "On Workflow Runtime Error": {
+      "main": [
+        [
+          {
+            "node": "Post Ops Alert on Audit Failure",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Log Migration Issue on GitHub": {
+      "main": [
+        [
+          {
+            "node": "Post Urgent Alert on Slack",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Migration Planner": {
+      "main": [
+        [
+          {
+            "node": "Route by Risk Level",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI GPT-4o-mini": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Migration Planner",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Summarize and Deduplicate Results": {
+      "main": [
+        [
+          {
+            "node": "If Retiring Voices Found",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Post Urgent Alert on Slack": {
+      "main": [
+        [
+          {
+            "node": "Email Executive Migration Notice",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge Audit Findings": {
+      "main": [
+        [
+          {
+            "node": "Summarize and Deduplicate Results",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Batch Process Affected Targets": {
+      "main": [
+        [
+          {
+            "node": "Post Completion Summary on Slack",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "AI Migration Planner",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch GitHub Repo Voice IDs": {
+      "main": [
+        [
+          {
+            "node": "Scan GitHub for Retiring Voices",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Scan GitHub for Retiring Voices": {
+      "main": [
+        [
+          {
+            "node": "Merge Audit Findings",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Scan n8n for Retiring Voices": {
+      "main": [
+        [
+          {
+            "node": "Merge Audit Findings",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Email Executive Migration Notice": {
+      "main": [
+        [
+          {
+            "node": "Append to Migration Tracker Sheets",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append to Migration Tracker Sheets": {
+      "main": [
+        [
+          {
+            "node": "Batch Process Affected Targets",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch Retirement Map from AIVoiceDB": {
+      "main": [
+        [
+          {
+            "node": "List n8n Workflows",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "If GitHub Scan Enabled",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  }
 }
