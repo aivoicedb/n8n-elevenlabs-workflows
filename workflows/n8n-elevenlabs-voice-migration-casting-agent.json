@@ -11,7 +11,7 @@
         -288
       ],
       "parameters": {
-        "content": "## Autonomous ElevenLabs Voice Migration & Casting Agent (MCP + Dec-31 Auditor)\n\n### How it works\n\n1. Accepts interactive requests via **Chat Hub** (4 built-in starter prompts) or JSON payloads via `POST /elevenlabs-voice-audit`, rejecting invalid API calls with HTTP `400` before spending tokens.\n2. Deterministically extracts 20-character ElevenLabs voice IDs and script word counts, then cross-checks them against live `https://aivoicedb.com/dec-31.json` before invoking the LLM.\n3. Runs an **AI Agent** (`v3.1`) equipped with 10-turn conversation memory, an auto-fixing JSON schema guard, a live **Streamable HTTP MCP Client Tool** (`https://aivoicedb.com/mcp`), two zero-auth JSON benchmark tools, and a JavaScript WPM runtime calculator.\n4. Logs every audit to n8n's built-in **Data Table**, routes verdicts into deterministic SLA policy branches (`MIGRATE_NOW`, `RECOMMEND_VOICES`, `SAFE_VERIFIED`, `INFO`, or Fallback), and returns structured JSON (Webhook) or Markdown (Chat) with dedicated error recovery.\n\n### Setup steps\n\n- [ ] Connect your **OpenAI API** credential in **OpenAI Chat Model** and **JSON Auto-Fix Model** (all MCP, catalog, and WPM tools require zero API keys).\n- [ ] Optional: create an n8n **Data Table** named `Voice Audit Log` and select it in **Log Voice Audit Trail** (workflow continues cleanly without it).\n- [ ] Click **Chat** and pick a starter prompt, or send a `POST` request with `{\"prompt\": \"Audit my workflow voice IDs\"}` to **Voice Audit Webhook**.\n\n### Customization\n\nAttach **Slack**, **GitHub**, or **Gmail** nodes after **Build Urgent Migration Payload** to automate alerts, or add webhook authentication on **Voice Audit Webhook** for production API traffic.",
+        "content": "## Autonomous ElevenLabs Voice Migration & Casting Agent (MCP + Dec-31 Auditor)\n\n### How it works\n\n1. Accepts interactive prompts via **Chat Trigger** (built-in n8n chat) or JSON payloads via `POST /elevenlabs-voice-audit`, rejecting invalid API calls with HTTP `400` before spending tokens.\n2. Deterministically extracts 20-character ElevenLabs voice IDs and script word counts, then cross-checks them against live `https://aivoicedb.com/dec-31.json` before invoking the LLM.\n3. Runs an **AI Agent** (`v3.1`) equipped with 10-turn conversation memory, an auto-fixing JSON schema guard, a live **Streamable HTTP MCP Client Tool** (`https://aivoicedb.com/mcp`), two zero-auth JSON benchmark tools, and a JavaScript WPM runtime calculator.\n4. Logs every audit to n8n's built-in **Data Table**, routes verdicts into deterministic SLA policy branches (`MIGRATE_NOW`, `RECOMMEND_VOICES`, `SAFE_VERIFIED`, `INFO`, or Fallback), and returns structured JSON (Webhook) or Markdown (Chat) with dedicated error recovery.\n\n### Setup steps\n\n- [ ] Connect your **OpenAI API** credential in **OpenAI Chat Model** and **JSON Auto-Fix Model** (all MCP, catalog, and WPM tools require zero API keys).\n- [ ] Optional: create an n8n **Data Table** named `Voice Audit Log` and select it in **Log Voice Audit Trail** (workflow continues cleanly without it).\n- [ ] Click **Open Chat** and ask to audit retiring Dec-31 voice IDs (e.g. `nPczCjzI2devNBz1zQrb`), or send a `POST` request with `{\"prompt\": \"Audit my workflow voice IDs\"}` to **Voice Audit Webhook**.\n\n### Customization\n\nAttach **Slack**, **GitHub**, or **Gmail** nodes after **Build Urgent Migration Payload** to automate alerts, or add webhook authentication on **Voice Audit Webhook** for production API traffic.",
         "width": 544,
         "height": 1136
       }
@@ -26,7 +26,7 @@
         -288
       ],
       "parameters": {
-        "content": "## 1. Dual-channel intake and validation\n\nAccepts Chat Hub prompts or REST Webhook JSON, normalizes inputs, and returns HTTP 400 on invalid payloads.",
+        "content": "## 1. Dual-channel intake and validation\n\nAccepts Chat Trigger prompts or REST Webhook JSON, normalizes inputs, and returns HTTP 400 on invalid payloads.",
         "width": 1056,
         "height": 592,
         "color": 7
@@ -106,7 +106,7 @@
         -288
       ],
       "parameters": {
-        "content": "## 6. Dual-channel response delivery\n\nReturns structured HTTP 200 JSON to webhook callers or a formatted Markdown report to Chat Hub users.",
+        "content": "## 6. Dual-channel response delivery\n\nReturns structured HTTP 200 JSON to webhook callers or a formatted Markdown report to Chat Trigger users.",
         "width": 608,
         "height": 608,
         "color": 7
@@ -186,44 +186,9 @@
         112,
         -112
       ],
-      "notes": "Interactive Chat Hub entry point with 4 starter prompts covering Dec-31 migration audits, voice casting, comparisons, and Shorts WPM timing.",
+      "notes": "Interactive built-in Chat Trigger entry point for Dec-31 migration audits, voice casting, comparisons, and Shorts WPM timing.",
       "parameters": {
         "public": false,
-        "availableInChat": true,
-        "agentName": "ElevenLabs Voice Migration & Casting Agent",
-        "agentDescription": "Audits workflows for retiring Dec 31, 2026 ElevenLabs voice IDs, recommends official Infinity & benchmarked voices via live MCP tools, and calculates Shorts script WPM runtime.",
-        "suggestedPrompts": {
-          "prompts": [
-            {
-              "icon": {
-                "type": "emoji",
-                "value": "🚨"
-              },
-              "text": "Audit my workflow for retiring Dec-31 voice IDs: nPczCjzI2devNBz1zQrb and EXAVITQu4vr4xnSDxMaL"
-            },
-            {
-              "icon": {
-                "type": "emoji",
-                "value": "⚡"
-              },
-              "text": "Find the fastest 200+ WPM voice for YouTube Shorts hooks and compare the top 2 options"
-            },
-            {
-              "icon": {
-                "type": "emoji",
-                "value": "📞"
-              },
-              "text": "Recommend a low-latency customer support voice for Flash v2.5 with an official Infinity (∞) baseline alternative"
-            },
-            {
-              "icon": {
-                "type": "emoji",
-                "value": "⏱️"
-              },
-              "text": "Time a 195-word Shorts script at 215 WPM and tell me if it fits under 58 seconds"
-            }
-          ]
-        },
         "options": {
           "responseMode": "lastNode"
         }
@@ -436,7 +401,7 @@
         "hasOutputParser": true,
         "options": {
           "maxIterations": 8,
-          "systemMessage": "You are the AIVoiceDB Autonomous ElevenLabs Voice Migration & Casting Engineer.\n\nCORE OPERATING RULES:\n1. GENERAL GREETINGS OR CAPABILITY QUESTIONS (e.g. \"hi\", \"hello\", \"what can you do?\"):\n   - If the user does NOT ask to audit voice IDs, check Dec 31, 2026 deprecations, compare voices, cast a voice, or time a script, DO NOT call any tools.\n   - Immediately return valid JSON with overallVerdict = \"INFO\", riskScore = 0, retiringVoicesDetected = [], recommendedReplacements = [], toolsExecuted = [], and a helpful Markdown guide in executiveSummaryMarkdown explaining what you can audit and cast.\n\n2. PRE-SCAN EVIDENCE FIRST:\n   - The user prompt includes deterministic pre-scan results (extracted 20-character IDs, script word count, and any confirmed retiring/legacy IDs matched against live dec-31.json).\n   - Never fabricate or alter a 20-character ElevenLabs voice ID. Preserve every ID verbatim.\n\n3. TOOL SELECTION:\n   - Use **AIVoiceDB MCP Tools** (live Streamable HTTP MCP server) for voice matching (match_voices), Dec-31 replacement lookup (get_dec31_replacement, check_deprecated_voice_ids), full voice profiles (get_voice_profile), and side-by-side comparisons (compare_voices).\n   - Use **Fetch Dec-31 Retirement JSON** or **Fetch Voice WPM Benchmarks** if you need the full catalog table.\n   - Use **Calculate Script Runtime** whenever the user supplies a script or asks whether copy fits a 15s, 30s, 45s, or 58s Shorts/TikTok/Reels runtime.\n\n4. VERDICT POLICY:\n   - MIGRATE_NOW (riskScore 70-100): One or more retiring default (Dec 31, 2026) or legacy premade voice IDs were detected. Always provide the official ElevenLabs Infinity (∞) replacement (paid plan required for Voice Library API calls) first, plus optional Voice Library alternatives and model settings (eleven_flash_v2_5 for low-latency agents, eleven_v4 for narration/Shorts).\n   - SAFE_VERIFIED (riskScore 0-15): Voice IDs were provided and none are on the retiring/legacy list.\n   - RECOMMEND_VOICES (riskScore 0-20): Voice casting, WPM pacing, or voice comparison request.\n   - INFO (riskScore 0): General help or capability inquiry.\n\nAlways return strict JSON matching the schema with a concise, scannable executiveSummaryMarkdown table."
+          "systemMessage": "You are the AIVoiceDB Autonomous ElevenLabs Voice Migration & Casting Engineer.\n\nCORE OPERATING RULES:\n1. GENERAL GREETINGS OR CAPABILITY QUESTIONS (e.g. \"hi\", \"hello\", \"what can you do?\"):\n   - If the user does NOT ask to audit voice IDs, check Dec 31, 2026 deprecations, compare voices, cast a voice, or time a script, DO NOT call any tools.\n   - Immediately return valid JSON with overallVerdict = \"INFO\", riskScore = 0, retiringVoicesDetected = [], recommendedReplacements = [], toolsExecuted = [], and a helpful Markdown guide in executiveSummaryMarkdown explaining what you can audit and cast.\n\n2. PRE-SCAN EVIDENCE FIRST:\n   - The user prompt includes deterministic pre-scan results (extracted 20-character IDs, script word count, and any confirmed retiring/legacy IDs matched against live dec-31.json).\n   - Never fabricate or alter a 20-character ElevenLabs voice ID. Preserve every ID verbatim.\n\n3. TOOL SELECTION:\n   - Use **AIVoiceDB MCP Tools** (live Streamable HTTP MCP server) for voice matching (match_voices), Dec-31 replacement lookup (get_dec31_replacement, check_deprecated_voice_ids), full voice profiles (get_voice_profile), and side-by-side comparisons (compare_voices).\n   - Use **Fetch Dec-31 Retirement JSON** or **Fetch Voice WPM Benchmarks** if you need the full catalog table.\n   - Use **Calculate Script Runtime** whenever the user supplies a script or asks whether copy fits a 15s, 30s, 45s, or 58s Shorts/TikTok/Reels runtime.\n\n4. VERDICT POLICY:\n   - MIGRATE_NOW (riskScore 70-100): One or more retiring default (Dec 31, 2026) or legacy premade voice IDs were detected. Always provide the official ElevenLabs Infinity replacement first (noting that Voice Library / Infinity API calls require a paid ElevenLabs plan), plus optional Voice Library alternatives and model settings (eleven_flash_v2_5 for low-latency agents, eleven_v4 for narration/Shorts).\n   - SAFE_VERIFIED (riskScore 0-15): Voice IDs were provided and none are on the retiring/legacy list.\n   - RECOMMEND_VOICES (riskScore 0-20): Voice casting, WPM pacing, or voice comparison request.\n   - INFO (riskScore 0): General help or capability inquiry.\n\nAlways return strict JSON matching the schema with a concise, scannable executiveSummaryMarkdown table."
         }
       }
     },
@@ -504,7 +469,7 @@
       "notes": "Zero-auth GET tool returning the full Dec 31, 2026 retiring voice catalog and official Infinity replacements.",
       "parameters": {
         "url": "https://aivoicedb.com/dec-31.json",
-        "toolDescription": "Fetch the complete machine-readable catalog of all 19 retiring ElevenLabs default voices (Dec 31, 2026) and legacy premade voices with their official ElevenLabs Infinity (∞) replacements.",
+        "toolDescription": "Fetch the complete machine-readable catalog of all 19 retiring ElevenLabs default voices (Dec 31, 2026) and legacy premade voices with their official Infinity replacements.",
         "options": {}
       }
     },
@@ -536,7 +501,9 @@
       "notes": "Deterministic JavaScript pacing tool calculating exact runtime in seconds and trim targets at any measured WPM.",
       "parameters": {
         "description": "Calculate exact spoken audio duration in seconds for a voiceover script at a given WPM speaking rate and check whether it fits a target maximum duration (such as 58 seconds for YouTube Shorts).",
+        "language": "javaScript",
         "specifyInputSchema": true,
+        "schemaType": "fromJson",
         "jsonSchemaExample": "{\n  \"script_text\": \"Stop scrolling and check your ElevenLabs voice IDs before December 31.\",\n  \"wpm\": 215,\n  \"max_seconds\": 58\n}",
         "jsCode": "const text = String(query.script_text || '').trim();\nconst wpm = Number(query.wpm) || 200;\nconst maxSeconds = Number(query.max_seconds) || 58;\nconst wordCount = text ? text.split(/\\s+/).length : 0;\nconst estimatedSeconds = Math.round((wordCount / wpm) * 60 * 10) / 10;\nconst maxWords = Math.floor((maxSeconds / 60) * wpm);\nconst wordsToTrim = Math.max(0, wordCount - maxWords);\nreturn JSON.stringify({\n  wordCount,\n  wpm,\n  maxSeconds,\n  estimatedSeconds,\n  fitsLimit: estimatedSeconds <= maxSeconds,\n  maxWordsForLimit: maxWords,\n  wordsToTrim,\n});"
       }
