@@ -8,7 +8,7 @@ Every template documents **both**:
 
 ## Included Workflows
 
-| File | Use Case | Model | Featured Voice Library Pick | Free-Tier Infinity Fallback |
+| File | Use Case | Model | Featured Voice Library Pick | Official Infinity (8) Replacement |
 | :--- | :--- | :--- | :--- | :--- |
 | [`workflows/n8n-elevenlabs-voice-migration-casting-agent.json`](workflows/n8n-elevenlabs-voice-migration-casting-agent.json) | **Flagship n8n 3.0** Autonomous Voice Migration & Casting Agent (31 nodes, Live Streamable HTTP MCP + Data Table + 1-cred quickstart) | `gpt-4o-mini` + `eleven_flash_v2_5` / `eleven_v4` | Dynamic via live [`aivoicedb.com/mcp`](https://aivoicedb.com/mcp) | All 19 official Infinity IDs (`dec-31.json`) |
 | [`workflows/n8n-shorts-tim-hook.json`](workflows/n8n-shorts-tim-hook.json) | YouTube Shorts / TikTok / Reels Hook TTS | `eleven_v4` | **Tim Hook** (`apOzcbHULxCnvWfHPd41`, 215 WPM HQ) | **Lawrence** (`ktkP7Nsj67dw2zcplQYt`, replaces Liam) |
@@ -22,7 +22,7 @@ Every template documents **both**:
 1. Download any `.json` file from [`workflows/`](workflows/).
 2. In n8n, open **Workflows → Import from File** (or paste the JSON directly onto the canvas).
 3. Set `ELEVENLABS_API_KEY` in your n8n environment variables (or swap the `xi-api-key` header for an n8n Header Auth credential).
-4. Optional: set `ELEVENLABS_VOICE_ID` to override the voice ID without editing nodes (for example, to switch to the free-tier Infinity fallback ID listed in the Sticky Note).
+4. Optional: set `ELEVENLABS_VOICE_ID` to override the voice ID without editing nodes (for example, to switch to the Official Infinity (8) Replacement ID listed in the Sticky Note).
 5. Click **Execute Workflow** to generate binary MP3 audio.
 
 ## Audit Existing n8n Workflows for Retiring Dec 31 Voice IDs

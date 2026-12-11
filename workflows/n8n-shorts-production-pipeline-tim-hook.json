@@ -83,13 +83,13 @@
     },
     {
       "parameters": {
-        "content": "## ElevenLabs Auth & Dec-31 Safe Voice IDs\nUse a **Header Auth** credential (`xi-api-key`) on the ElevenLabs HTTP Request node—never hardcode API keys.\n- **Default paid Voice Library voice:** **Tim Hook** (`apOzcbHULxCnvWfHPd41`, measured 215 WPM).\n- **Free-tier ElevenLabs fallback (Dec 31, 2026 safe):** swap `elevenlabs_voice_id` in **Set Voice & Pacing Config** to `ktkP7Nsj67dw2zcplQYt` (**Lawrence** Infinity, replaces retiring premade Liam).",
+        "content": "## ElevenLabs Auth & Dec-31 Safe Voice IDs\nUse a **Header Auth** credential (`xi-api-key`) on the ElevenLabs HTTP Request node—never hardcode API keys.\n- **Default paid Voice Library voice:** **Tim Hook** (`apOzcbHULxCnvWfHPd41`, measured 215 WPM).\n- **Official ElevenLabs Infinity baseline (Dec 31, 2026 safe; paid plan required for API):** swap `elevenlabs_voice_id` in **Set Voice & Pacing Config** to `ktkP7Nsj67dw2zcplQYt` (**Lawrence** Infinity, replaces retiring premade Liam).",
         "height": 220,
         "width": 820,
         "color": 3
       },
       "id": "e1000001-5000-4000-8000-000000000006",
-      "name": "Warning — Credentials & Free-Tier Voice",
+      "name": "Warning — Credentials & Infinity Baseline",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [

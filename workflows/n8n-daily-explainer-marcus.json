@@ -79,7 +79,7 @@
     },
     {
       "parameters": {
-        "content": "## Daily RSS-to-Audio Tech / Finance Briefing (Dec-31 Safe)\n1. Set `ELEVENLABS_API_KEY` (and optional `BRIEFING_RSS_URL` for your niche feed).\n2. Fetches the top 3 headlines daily, builds a clean spoken script capped at 1,200 chars, and outputs a broadcast-ready MP3.\n3. Connect Slack, Telegram, Google Drive, or HeyGen after the TTS node to publish automatically.\n\n**Voice IDs (Zero Retiring Defaults):**\n- **Featured Paid Voice Library Pick:** Marcus (`egdQA558M1sKeWXK6DIf`, 206 WPM HQ)\n- **Official Free-Tier Infinity Fallback:** Caleb (`AaOhDHYJ1XLZk74lXhdE`, replaces retiring Chris `iP95p4xoKVk53GoZ742B`) — set `ELEVENLABS_VOICE_ID=AaOhDHYJ1XLZk74lXhdE`\n- **Audition:** https://aivoicedb.com/voices/marcus",
+        "content": "## Daily RSS-to-Audio Tech / Finance Briefing (Dec-31 Safe)\n1. Set `ELEVENLABS_API_KEY` (and optional `BRIEFING_RSS_URL` for your niche feed).\n2. Fetches the top 3 headlines daily, builds a clean spoken script capped at 1,200 chars, and outputs a broadcast-ready MP3.\n3. Connect Slack, Telegram, Google Drive, or HeyGen after the TTS node to publish automatically.\n\n**Voice IDs (Zero Retiring Defaults):**\n- **Curated Voice Library Pick:** Marcus (`egdQA558M1sKeWXK6DIf`, 206 WPM HQ)\n- **Official ElevenLabs Infinity (∞) Baseline:** Caleb (`AaOhDHYJ1XLZk74lXhdE`, replaces retiring Chris `iP95p4xoKVk53GoZ742B`) — set `ELEVENLABS_VOICE_ID=AaOhDHYJ1XLZk74lXhdE`\n- **Audition:** https://aivoicedb.com/voices/marcus",
         "height": 270,
         "width": 540
       },

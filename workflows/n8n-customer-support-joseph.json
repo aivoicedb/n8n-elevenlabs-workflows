@@ -3,7 +3,7 @@
   "nodes": [
     {
       "parameters": {
-        "content": "## AI Customer Support & IVR Voice Desk (ElevenLabs Flash v2.5)\n\n### How it works\nThis workflow exposes a low-latency webhook endpoint that turns incoming customer-support intents or LLM replies into telephony-ready MP3 audio using ElevenLabs `eleven_flash_v2_5` (~75 ms TTFB).\n\n1. A `POST` webhook accepts `{ caller_name, intent, text, voice_id }` from your phone agent, IVR, or helpdesk.\n2. An input guard validates the payload and returns an HTTP `400` JSON error instead of wasting TTS credits on empty or malformed calls.\n3. A Code node routes standard intents (`billing`, `appointment`, `technical`, `escalation`, `general`), strips Markdown syntax that sounds robotic over cellular lines, and caps spoken replies at 500 characters.\n4. ElevenLabs synthesizes binary MP3 audio (`optimize_streaming_latency=3`) and the webhook responds immediately with `audio/mpeg` plus intent/character headers.\n\n### Setup\n1. Add your ElevenLabs API key as the `ELEVENLABS_API_KEY` environment variable (or replace the `xi-api-key` header on the HTTP Request node with an n8n Header Auth credential).\n2. Optional: Set `ELEVENLABS_VOICE_ID=l7kNoIfnJKPg7779LI2t` (Eddie, official ElevenLabs Infinity free-tier voice) if running on a free ElevenLabs tier.\n3. Activate the workflow and send a test `POST` request to `/webhook/support-voice-reply` with `{\"caller_name\":\"Alex\",\"intent\":\"appointment\"}`.",
+        "content": "## AI Customer Support & IVR Voice Desk (ElevenLabs Flash v2.5)\n\n### How it works\nThis workflow exposes a low-latency webhook endpoint that turns incoming customer-support intents or LLM replies into telephony-ready MP3 audio using ElevenLabs `eleven_flash_v2_5` (~75 ms TTFB).\n\n1. A `POST` webhook accepts `{ caller_name, intent, text, voice_id }` from your phone agent, IVR, or helpdesk.\n2. An input guard validates the payload and returns an HTTP `400` JSON error instead of wasting TTS credits on empty or malformed calls.\n3. A Code node routes standard intents (`billing`, `appointment`, `technical`, `escalation`, `general`), strips Markdown syntax that sounds robotic over cellular lines, and caps spoken replies at 500 characters.\n4. ElevenLabs synthesizes binary MP3 audio (`optimize_streaming_latency=3`) and the webhook responds immediately with `audio/mpeg` plus intent/character headers.\n\n### Setup\n1. Add your ElevenLabs API key as the `ELEVENLABS_API_KEY` environment variable (or replace the `xi-api-key` header on the HTTP Request node with an n8n Header Auth credential).\n2. Optional: Set `ELEVENLABS_VOICE_ID=l7kNoIfnJKPg7779LI2t` (Eddie, official ElevenLabs Infinity baseline replacement; paid plan required for Voice Library API calls).\n3. Activate the workflow and send a test `POST` request to `/webhook/support-voice-reply` with `{\"caller_name\":\"Alex\",\"intent\":\"appointment\"}`.",
         "height": 580,
         "width": 440,
         "color": 1
@@ -55,13 +55,13 @@
     },
     {
       "parameters": {
-        "content": "## Required API key & Dec-31 safe voice IDs\nSet `ELEVENLABS_API_KEY` before testing. Default voice is **Joseph** (`8fcyCHOzlKDlxh1InJSf`, paid Voice Library). On a free tier, set `ELEVENLABS_VOICE_ID=l7kNoIfnJKPg7779LI2t` (**Eddie** Infinity, replaces retiring Eric).",
+        "content": "## Required API key & Dec-31 safe voice IDs\nSet `ELEVENLABS_API_KEY` before testing. Default voice is **Joseph** (`8fcyCHOzlKDlxh1InJSf`, paid Voice Library). For ElevenLabs official Infinity baseline, set `ELEVENLABS_VOICE_ID=l7kNoIfnJKPg7779LI2t` (**Eddie**, replaces retiring Eric; paid plan required for Voice Library API calls).",
         "height": 170,
         "width": 440,
         "color": 3
       },
       "id": "b2c3d4e5-2001-4000-8000-000000000014",
-      "name": "Warning — API Key & Free-Tier Fallback",
+      "name": "Warning — API Key & Infinity Baseline",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [1280, 520]

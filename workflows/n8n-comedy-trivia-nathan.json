@@ -91,7 +91,7 @@
     },
     {
       "parameters": {
-        "content": "## Comedy, Animation & Trivia Character Voice Bot (Dec-31 Safe)\n1. Set `ELEVENLABS_API_KEY` in n8n environment variables.\n2. POST `{ \"category\": \"Gaming\", \"question\": \"...\", \"punchline\": \"...\" }` to `/webhook/trivia-voice` from Discord, Twitch alerts, or a Shorts generator.\n3. Uses `eleven_v3` with higher expressiveness (`stability: 0.35`, `style: 0.45`) and a 600-char cost cap.\n\n**Voice IDs (Zero Retiring Defaults):**\n- **Featured Paid Voice Library Pick:** Nathan (`g2W4HAjKvdW93AmsjsOx`, 169 WPM expressive character)\n- **Official Free-Tier Infinity Fallback:** Kaelen (`10NkTYmU7tSz3Kkl3Lex`, replaces retiring Harry `SOYHLrjzK2X1ezoPC6cr`) — set `ELEVENLABS_VOICE_ID=10NkTYmU7tSz3Kkl3Lex`\n- **Audition:** https://aivoicedb.com/voices/nathan",
+        "content": "## Comedy, Animation & Trivia Character Voice Bot (Dec-31 Safe)\n1. Set `ELEVENLABS_API_KEY` in n8n environment variables.\n2. POST `{ \"category\": \"Gaming\", \"question\": \"...\", \"punchline\": \"...\" }` to `/webhook/trivia-voice` from Discord, Twitch alerts, or a Shorts generator.\n3. Uses `eleven_v3` with higher expressiveness (`stability: 0.35`, `style: 0.45`) and a 600-char cost cap.\n\n**Voice IDs (Zero Retiring Defaults):**\n- **Curated Voice Library Pick:** Nathan (`g2W4HAjKvdW93AmsjsOx`, 169 WPM expressive character)\n- **Official ElevenLabs Infinity (∞) Baseline:** Kaelen (`10NkTYmU7tSz3Kkl3Lex`, replaces retiring Harry `SOYHLrjzK2X1ezoPC6cr`) — set `ELEVENLABS_VOICE_ID=10NkTYmU7tSz3Kkl3Lex`\n- **Audition:** https://aivoicedb.com/voices/nathan",
         "height": 270,
         "width": 540
       },

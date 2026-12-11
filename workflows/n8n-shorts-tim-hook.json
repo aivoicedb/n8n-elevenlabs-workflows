@@ -138,7 +138,7 @@
     },
     {
       "parameters": {
-        "content": "## YouTube Shorts / TikTok TTS Factory (Dec-31 Safe)\n1. Set `ELEVENLABS_API_KEY` in n8n environment variables (or replace the `xi-api-key` header with an n8n Header Auth credential).\n2. POST `{ \"script\": \"Your hook...\", \"max_seconds\": 58 }` to `/webhook/shorts-tts`.\n3. The pacing guard prevents accidentally burning ElevenLabs characters on scripts longer than 58s at 215 WPM.\n\n**Voice IDs (Zero Retiring Defaults):**\n- **Featured Paid Voice Library Pick:** Tim Hook (`apOzcbHULxCnvWfHPd41`, 215 WPM HQ)\n- **Official Free-Tier Infinity Fallback:** Lawrence (`ktkP7Nsj67dw2zcplQYt`, replaces retiring Liam `TX3LPaxmHKxFdv7VOQHJ`) — set `ELEVENLABS_VOICE_ID=ktkP7Nsj67dw2zcplQYt`\n- **Audition & WPM Calculator:** https://aivoicedb.com/voices/tim-hook",
+        "content": "## YouTube Shorts / TikTok TTS Factory (Dec-31 Safe)\n1. Set `ELEVENLABS_API_KEY` in n8n environment variables (or replace the `xi-api-key` header with an n8n Header Auth credential).\n2. POST `{ \"script\": \"Your hook...\", \"max_seconds\": 58 }` to `/webhook/shorts-tts`.\n3. The pacing guard prevents accidentally burning ElevenLabs characters on scripts longer than 58s at 215 WPM.\n\n**Voice IDs (Zero Retiring Defaults):**\n- **Curated Voice Library Pick:** Tim Hook (`apOzcbHULxCnvWfHPd41`, 215 WPM HQ)\n- **Official ElevenLabs Infinity (∞) Baseline:** Lawrence (`ktkP7Nsj67dw2zcplQYt`, replaces retiring Liam `TX3LPaxmHKxFdv7VOQHJ`) — set `ELEVENLABS_VOICE_ID=ktkP7Nsj67dw2zcplQYt`\n- **Audition & WPM Calculator:** https://aivoicedb.com/voices/tim-hook",
         "height": 270,
         "width": 540
       },
