@@ -11,9 +11,9 @@
         48
       ],
       "parameters": {
-        "content": "## Multi-Platform Voice AI Post-Call Router & Callback System\n\n### How it works\n\n1. Receives post-call webhooks from ElevenLabs Conversational AI, Vapi, or GoHighLevel, validates `x-webhook-secret`, and immediately returns `200 OK`.\n2. Detects the source provider, maps each payload into one unified call schema, and checks Google Sheets by `Call_ID` to drop duplicate retries.\n3. Sends new call transcripts to an OpenAI AI Agent with a Structured Output Parser to score buyer intent (1–100), flag QA issues, and classify the outcome.\n4. Logs the call to Google Sheets and branches: hot leads alert Slack + Gmail, appointments book Google Calendar + Gmail, and escalations render a callback MP3 via ElevenLabs Flash v2.5.\n\n### Setup steps\n\n- [ ] Connect credentials for **OpenAI**, **Google Sheets**, **Google Calendar**, **Gmail**, **Slack**, and **Header Auth** (`xi-api-key` for ElevenLabs).\n- [ ] Replace `CHANGE_ME_WEBHOOK_SECRET` in **Set Webhook Secret and Defaults** and add that same `x-webhook-secret` header in your voice provider.\n- [ ] Create a `Call_Log` tab in Google Sheets with column `Call_ID` and select your Sheet ID, Calendar, and Slack channels.\n- [ ] Send a test POST request to the webhook URL to confirm routing.\n\n### Customization\n\nEdit **Set Webhook Secret and Defaults** to switch `callback_voice_id` between Joseph (`8fcyCHOzlKDlxh1InJSf`, paid Voice Library) and Eddie (`l7kNoIfnJKPg7779LI2t`, Dec-31 safe official Infinity baseline).",
+        "content": "## Multi-Platform Voice AI Post-Call Router & Callback System\n\nBefore activating, assign a Header Auth credential to the webhook. Use a fresh random token in X-Workflow-Token and configure the caller to send it. Never use a provider API key as this token. Also replace the separate X-Webhook-Secret placeholder.\n\n### How it works\n\n1. Receives post-call webhooks from ElevenLabs Conversational AI, Vapi, or GoHighLevel, validates `x-webhook-secret`, and immediately returns `200 OK`.\n2. Detects the source provider, maps each payload into one unified call schema, and checks Google Sheets by `Call_ID` to drop duplicate retries.\n3. Sends new call transcripts to an OpenAI AI Agent with a Structured Output Parser to score buyer intent (1–100), flag QA issues, and classify the outcome.\n4. Logs the call to Google Sheets and branches: hot leads alert Slack + Gmail, appointments book Google Calendar + Gmail, and escalations render a callback MP3 via ElevenLabs Flash v2.5.\n\n### Setup steps\n\n- [ ] Connect credentials for **OpenAI**, **Google Sheets**, **Google Calendar**, **Gmail**, **Slack**, and **Header Auth** (`xi-api-key` for ElevenLabs).\n- [ ] Replace `CHANGE_ME_WEBHOOK_SECRET` in **Set Webhook Secret and Defaults** and add that same `x-webhook-secret` header in your voice provider.\n- [ ] Create a `Call_Log` tab in Google Sheets with column `Call_ID` and select your Sheet ID, Calendar, and Slack channels.\n- [ ] Send a test POST request to the webhook URL to confirm routing.\n\n### Customization\n\nEdit **Set Webhook Secret and Defaults** to switch `callback_voice_id` between Joseph (`8fcyCHOzlKDlxh1InJSf`, paid Voice Library) and Eddie (`l7kNoIfnJKPg7779LI2t`, Dec-31 safe official Infinity baseline).",
         "width": 544,
-        "height": 912
+        "height": 1062
       }
     },
     {
@@ -165,7 +165,8 @@
         "httpMethod": "POST",
         "path": "voice-ai-post-call",
         "responseMode": "responseNode",
-        "options": {}
+        "options": {},
+        "authentication": "headerAuth"
       },
       "id": "vc200001-0002-4000-8000-000000000010",
       "name": "When Voice AI Call Completes",
@@ -194,7 +195,7 @@
             },
             {
               "id": "vc-fallback-id",
-              "name": "free_tier_infinity_voice_id",
+              "name": "infinity_voice_id",
               "value": "l7kNoIfnJKPg7779LI2t",
               "type": "string"
             },
@@ -229,8 +230,8 @@
           "conditions": [
             {
               "id": "secret-match",
-              "leftValue": "={{ $json.headers?.['x-webhook-secret'] || '' }}",
-              "rightValue": "={{ $json.expected_webhook_secret }}",
+              "leftValue": "={{ $json.expected_webhook_secret && $json.expected_webhook_secret !== 'CHANGE_ME_WEBHOOK_SECRET' && $json.headers?.['x-webhook-secret'] === $json.expected_webhook_secret ? 'authorized' : 'denied' }}",
+              "rightValue": "authorized",
               "operator": {
                 "type": "string",
                 "operation": "equals"

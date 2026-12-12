@@ -22,7 +22,7 @@
         "45s": 161,
         "58s": 208
       },
-      "free_tier_infinity_fallback": {
+      "infinity_fallback": {
         "name": "Lawrence - Bright and Informative",
         "voice_id": "ktkP7Nsj67dw2zcplQYt"
       },
@@ -46,7 +46,7 @@
         "45s": 154,
         "58s": 199
       },
-      "free_tier_infinity_fallback": {
+      "infinity_fallback": {
         "name": "Caleb - Trusted Guide",
         "voice_id": "AaOhDHYJ1XLZk74lXhdE"
       },
@@ -70,7 +70,7 @@
         "45s": 127,
         "58s": 163
       },
-      "free_tier_infinity_fallback": {
+      "infinity_fallback": {
         "name": "Kaelen - Crisp Energetic Gamer",
         "voice_id": "10NkTYmU7tSz3Kkl3Lex"
       },
