@@ -18,8 +18,8 @@ In private workflow chat, try `Audit voice ID nPczCjzI2devNBz1zQrb.` This exampl
 | :--- | :--- | :--- | :--- | :--- |
 | [`workflows/n8n-elevenlabs-voice-migration-casting-agent.json`](workflows/n8n-elevenlabs-voice-migration-casting-agent.json) | Audit ElevenLabs voice IDs, shortlist voices, and estimate script duration in private n8n chat. Optional authenticated webhook and audit log. | One OpenAI API credential shared by both chat model nodes | Suggestions based on the requested use case | Replacement IDs from the retirement catalog when available |
 | [`workflows/n8n-shorts-tim-hook.json`](workflows/n8n-shorts-tim-hook.json) | YouTube Shorts / TikTok / Reels Hook TTS | `eleven_v4` | **Tim Hook** (`apOzcbHULxCnvWfHPd41`, 215 WPM HQ) | **Lawrence** (`ktkP7Nsj67dw2zcplQYt`, replaces Liam) |
-| [`workflows/n8n-customer-support-joseph.json`](workflows/n8n-customer-support-joseph.json) | Customer Support & IVR Webhook-to-MP3 | `eleven_flash_v2_5` | **Joseph** (`8fcyCHOzlKDlxh1InJSf`, 177 WPM HQ) | **Eddie** (`l7kNoIfnJKPg7779LI2t`, replaces Eric) |
-| [`workflows/n8n-daily-explainer-marcus.json`](workflows/n8n-daily-explainer-marcus.json) | Scheduled Daily Tech / Finance Explainer Audio | `eleven_v4` | **Marcus** (`egdQA558M1sKeWXK6DIf`, 206 WPM HQ) | **Caleb** (`AaOhDHYJ1XLZk74lXhdE`, replaces Chris) |
+| [`workflows/n8n-customer-support-joseph.json`](workflows/n8n-customer-support-joseph.json) | Turn a support intent or short reply into an MP3 through an authenticated webhook | `eleven_flash_v2_5` | **Joseph** (`8fcyCHOzlKDlxh1InJSf`, 177 WPM HQ) | **Eddie** (`l7kNoIfnJKPg7779LI2t`, replaces Eric) |
+| [`workflows/n8n-daily-explainer-marcus.json`](workflows/n8n-daily-explainer-marcus.json) | Manually generate an MP3 briefing from up to three unique RSS headlines | `eleven_flash_v2_5` | **Marcus** (`egdQA558M1sKeWXK6DIf`, 206 WPM HQ) | **Caleb** (`AaOhDHYJ1XLZk74lXhdE`, replaces Chris) |
 | [`workflows/n8n-comedy-trivia-nathan.json`](workflows/n8n-comedy-trivia-nathan.json) | Comedy, Animation & Gaming Trivia Character Bot | `eleven_v3` | **Nathan** (`g2W4HAjKvdW93AmsjsOx`, 169 WPM) | **Kaelen** (`10NkTYmU7tSz3Kkl3Lex`, replaces Harry) |
 | [`gohighlevel/ghl-dec31-safe-receptionist.json`](gohighlevel/ghl-dec31-safe-receptionist.json) | GoHighLevel Voice AI Receptionist Blueprint (National + Southern Home Services) | `eleven_flash_v2_5` | **Joseph** (`8fcyCHOzlKDlxh1InJSf`) / **Colby** (`XXxEgZQUteXm4aqJs5PQ`) / **Wesley** (`L7tnZ2Iaul3XxXEBVYoz`) | **Eddie** (`l7kNoIfnJKPg7779LI2t`) / **Wyatt** (`FrS6cKLB1wg4WYgPa9GW`) |
 
@@ -30,6 +30,20 @@ In private workflow chat, try `Audit voice ID nPczCjzI2devNBz1zQrb.` This exampl
 3. For any webhook, assign an n8n Header Auth credential. Use `X-Workflow-Token` with a fresh random token and configure the caller to send it. Never use a provider API key as the token. Leave optional webhooks disabled unless needed.
 4. The [post-call router](workflows/n8n-voice-ai-post-call-receptionist-router.json) also requires `X-Webhook-Secret`. Replace its placeholder with a separate secret and configure the caller to send both headers.
 5. Test with synthetic data. Check that missing or incorrect credentials stop the workflow before any paid calls. Review the result before activating it.
+
+### Joseph and Marcus setup
+
+Both workflows use ElevenLabs Flash v2.5. On the HTTP Request node, select an n8n Header Auth credential with the name `xi-api-key` and your ElevenLabs API key as its value. Voice Library API access requires a paid plan. To change voices, edit the voice ID in the Code node.
+
+**Joseph support replies**
+
+1. Assign a separate Header Auth credential to the `support-voice-reply` webhook. Set the header name to `X-Workflow-Token` and use a fresh random token.
+2. Start listening for a test event. Send a `POST` request to the webhook's test URL with `X-Workflow-Token`, `Content-Type: application/json` and a body such as `{"intent":"billing"}`.
+3. Choose `billing`, `technical`, `appointment`, `general` or `escalation` for a preset reply. For a custom reply, send up to 500 plain-text characters in `text`, such as `{"text":"Your appointment is confirmed."}`. Listen to the returned MP3.
+
+**Marcus RSS briefings**
+
+Set the RSS node URL to a feed whose headlines you have permission to use. Run the workflow manually to turn up to three unique headlines into an MP3. There is no automatic schedule.
 
 ## Tools
 

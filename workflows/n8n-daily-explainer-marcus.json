@@ -1,61 +1,53 @@
 {
-  "name": "AIVoiceDB — Daily RSS-to-Audio Tech & Finance Briefing (Marcus, v4)",
+  "name": "Turn RSS headlines into an MP3 briefing with ElevenLabs",
   "nodes": [
     {
-      "parameters": {
-        "rule": {
-          "interval": [
-            {
-              "field": "hours",
-              "hoursInterval": 24
-            }
-          ]
-        }
-      },
+      "parameters": {},
       "id": "c3d4e5f6-3001-4000-8000-000000000001",
-      "name": "Daily Briefing Schedule",
-      "type": "n8n-nodes-base.scheduleTrigger",
-      "typeVersion": 1.2,
-      "position": [180, 320]
+      "name": "Run briefing manually",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        180,
+        320
+      ]
     },
     {
       "parameters": {
-        "url": "={{ $env.BRIEFING_RSS_URL || 'https://hnrss.org/frontpage?count=5' }}"
+        "url": "https://hnrss.org/frontpage?count=10"
       },
       "id": "c3d4e5f6-3001-4000-8000-000000000002",
       "name": "Fetch Top Tech RSS Headlines",
       "type": "n8n-nodes-base.rssFeedRead",
       "typeVersion": 1.1,
-      "position": [420, 320]
+      "position": [
+        420,
+        320
+      ]
     },
     {
       "parameters": {
-        "jsCode": "const items = $input.all().slice(0, 3);\nconst dateLabel = new Date().toLocaleDateString('en-US', { month: 'long', day: 'numeric' });\nconst headlines = items.map((item, idx) => {\n  const title = String(item.json.title || '').replace(/<[^>]+>/g, '').replace(/\\s+/g, ' ').trim();\n  return `Story ${idx + 1}: ${title}.`;\n});\n\nconst script = [\n  `Good morning. Here is your ${dateLabel} tech briefing in under sixty seconds.`,\n  ...headlines,\n  'That is your daily wrap. Links are in your feed.'\n].join(' ').slice(0, 1200);\n\nconst wordCount = script.split(/\\s+/).length;\nconst estimatedSeconds = Math.round((wordCount / 206) * 60);\nconst voiceId = String($env.ELEVENLABS_VOICE_ID || 'egdQA558M1sKeWXK6DIf').trim();\n\nreturn [{\n  json: {\n    date: dateLabel,\n    story_count: headlines.length,\n    word_count: wordCount,\n    estimated_seconds: estimatedSeconds,\n    script,\n    voice_id: voiceId,\n    model_id: 'eleven_v4',\n  }\n}];"
+        "jsCode": "const voice_id = 'egdQA558M1sKeWXK6DIf';\nconst seen = new Set();\nconst headlines = [];\nfor (const {json} of $input.all()) {\n  if (typeof json.title !== 'string') continue;\n  const title = json.title.replace(/<[^>]*>|https?:\\/\\/\\S+/gi,' ').replace(/\\s+/g,' ').trim();\n  const key = title.toLowerCase().replace(/[.!?]+$/, '');\n  if (!/[\\p{L}\\p{N}]/u.test(title) || title.length > 300 || seen.has(key)) continue;\n  seen.add(key);\n  headlines.push(title + (/[.!?]$/.test(title) ? '' : '.'));\n  if (headlines.length === 3) break;\n}\nif (!headlines.length) return [];\nconst script = ['Here are the headlines.', ...headlines].join(' ');\nreturn [{json:{story_count:headlines.length,script,voice_id,model_id:'eleven_flash_v2_5'}}];"
       },
       "id": "c3d4e5f6-3001-4000-8000-000000000003",
       "name": "Compile Spoken Broadcast Script",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
-      "position": [660, 320]
+      "position": [
+        660,
+        320
+      ]
     },
     {
       "parameters": {
         "method": "POST",
-        "url": "=https://api.elevenlabs.io/v1/text-to-speech/{{ $json.voice_id }}",
+        "url": "=https://api.elevenlabs.io/v1/text-to-speech/{{ $json.voice_id }}?output_format=mp3_44100_128",
         "sendHeaders": true,
         "headerParameters": {
           "parameters": [
             {
-              "name": "xi-api-key",
-              "value": "={{ $env.ELEVENLABS_API_KEY }}"
-            },
-            {
               "name": "Accept",
               "value": "audio/mpeg"
-            },
-            {
-              "name": "Content-Type",
-              "value": "application/json"
             }
           ]
         },
@@ -68,30 +60,40 @@
               "responseFormat": "file",
               "outputPropertyName": "data"
             }
-          }
-        }
+          },
+          "timeout": 30000
+        },
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth"
       },
       "id": "c3d4e5f6-3001-4000-8000-000000000004",
-      "name": "ElevenLabs v4 — Marcus (206 WPM HQ)",
+      "name": "Generate briefing MP3 with ElevenLabs Flash v2.5",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
-      "position": [920, 320]
+      "position": [
+        920,
+        320
+      ]
     },
     {
       "parameters": {
-        "content": "## Daily RSS-to-Audio Tech / Finance Briefing (Dec-31 Safe)\n1. Set `ELEVENLABS_API_KEY` (and optional `BRIEFING_RSS_URL` for your niche feed).\n2. Fetches the top 3 headlines daily, builds a clean spoken script capped at 1,200 chars, and outputs a broadcast-ready MP3.\n3. Connect Slack, Telegram, Google Drive, or HeyGen after the TTS node to publish automatically.\n\n**Voice IDs (Zero Retiring Defaults):**\n- **Curated Voice Library Pick:** Marcus (`egdQA558M1sKeWXK6DIf`, 206 WPM HQ)\n- **Official ElevenLabs Infinity (∞) Baseline:** Caleb (`AaOhDHYJ1XLZk74lXhdE`, replaces retiring Chris `iP95p4xoKVk53GoZ742B`) — set `ELEVENLABS_VOICE_ID=AaOhDHYJ1XLZk74lXhdE`\n- **Audition:** https://aivoicedb.com/voices/marcus",
-        "height": 270,
-        "width": 540
+        "height": 300,
+        "width": 970,
+        "color": 5,
+        "content": "## Create an MP3 from up to three unique headlines\n1. Replace the sample RSS URL with a feed you have permission to use. Check rights before sharing audio.\n2. Set the HTTP Request credential to Header Auth with xi-api-key. Voice Library API calls require a paid plan and use credits.\n3. Change voice_id in the Code node to select your voice. Marcus is the example. Caleb (AaOhDHYJ1XLZk74lXhdE) is an Infinity alternative.\n4. Run manually. The last node returns an MP3 as binary data. No usable titles means no speech request. There is no schedule.\n\nAIVoiceDB is an independent ElevenLabs affiliate. We may earn referral commissions and rewards when you use our voices."
       },
       "id": "c3d4e5f6-3001-4000-8000-000000000005",
       "name": "Setup & Dec-31 Notes",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
-      "position": [180, 10]
+      "position": [
+        180,
+        10
+      ]
     }
   ],
   "connections": {
-    "Daily Briefing Schedule": {
+    "Run briefing manually": {
       "main": [
         [
           {
@@ -117,7 +119,7 @@
       "main": [
         [
           {
-            "node": "ElevenLabs v4 — Marcus (206 WPM HQ)",
+            "node": "Generate briefing MP3 with ElevenLabs Flash v2.5",
             "type": "main",
             "index": 0
           }
@@ -128,14 +130,5 @@
   "active": false,
   "settings": {
     "executionOrder": "v1"
-  },
-  "meta": {
-    "templateCredsSetupCompleted": false,
-    "source": "https://aivoicedb.com/templates"
-  },
-  "tags": [
-    { "name": "elevenlabs" },
-    { "name": "rss" },
-    { "name": "explainer" }
-  ]
+  }
 }

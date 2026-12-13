@@ -1,12 +1,12 @@
 {
-  "name": "AIVoiceDB — Customer Support & IVR Intent Voice Desk (Joseph, Flash v2.5)",
+  "name": "Route IVR support intents and generate voice replies with Webhook and ElevenLabs",
   "nodes": [
     {
       "parameters": {
-        "content": "## AI Customer Support & IVR Voice Desk (ElevenLabs Flash v2.5)\n\nBefore activating, assign a Header Auth credential to the webhook. Use a fresh random token in X-Workflow-Token and configure the caller to send it. Never use a provider API key as this token.\n\n### How it works\nThis workflow exposes a low-latency webhook endpoint that turns incoming customer-support intents or LLM replies into telephony-ready MP3 audio using ElevenLabs `eleven_flash_v2_5` (~75 ms TTFB).\n\n1. A `POST` webhook accepts `{ caller_name, intent, text, voice_id }` from your phone agent, IVR, or helpdesk.\n2. An input guard validates the payload and returns an HTTP `400` JSON error instead of wasting TTS credits on empty or malformed calls.\n3. A Code node routes standard intents (`billing`, `appointment`, `technical`, `escalation`, `general`), strips Markdown syntax that sounds robotic over cellular lines, and caps spoken replies at 500 characters.\n4. ElevenLabs synthesizes binary MP3 audio (`optimize_streaming_latency=3`) and the webhook responds immediately with `audio/mpeg` plus intent/character headers.\n\n### Setup\n1. Add your ElevenLabs API key as the `ELEVENLABS_API_KEY` environment variable (or replace the `xi-api-key` header on the HTTP Request node with an n8n Header Auth credential).\n2. Optional: Set `ELEVENLABS_VOICE_ID=l7kNoIfnJKPg7779LI2t` (Eddie, official ElevenLabs Infinity baseline replacement; paid plan required for Voice Library API calls).\n3. Activate the workflow and send a test `POST` request to `/webhook/support-voice-reply` with `{\"caller_name\":\"Alex\",\"intent\":\"appointment\"}`.",
-        "height": 730,
-        "width": 440,
-        "color": 1
+        "width": 480,
+        "height": 640,
+        "color": 5,
+        "content": "## Generate a support reply as an MP3\nFor a trusted IVR or support server. This workflow only generates speech. It cannot access account data, create tickets or transfer calls.\n\n### Setup\n1. Create a Header Auth credential for the webhook with X-Workflow-Token and a fresh random token. Configure the caller to send it.\n2. Use a separate Header Auth credential for ElevenLabs with xi-api-key. Voice Library API calls require a paid plan and consume credits.\n3. Edit voice_id in the Code node to choose a voice. Limit requests at your gateway. Avoid sensitive data.\n\n### Test\nPOST JSON to the support-voice-reply test URL with your token. Try {\"intent\":\"billing\"} or {\"text\":\"How can we help?\"}. Supported intents are billing, technical, appointment, general and escalation. Optional text overrides the prompt.\n\nAIVoiceDB is an independent ElevenLabs affiliate. We may earn referral commissions and rewards when you use our voices."
       },
       "id": "b2c3d4e5-2001-4000-8000-000000000010",
       "name": "Overview & Setup Guide",
@@ -19,7 +19,7 @@
     },
     {
       "parameters": {
-        "content": "## 1. Receive & validate caller request\nAccepts caller context from your IVR or support agent and blocks empty or oversized requests early so invalid webhooks never burn ElevenLabs credits.",
+        "content": "## 1. Validate and prepare a reply\nAccept a supported intent or up to 500 characters of text. Reject unknown fields and empty replies before any paid call.",
         "height": 470,
         "width": 600,
         "color": 7
@@ -35,8 +35,8 @@
     },
     {
       "parameters": {
-        "content": "## 2. Route intent & clean for telephony\nMaps common support intents to crisp phone scripts, strips Markdown links and formatting, and enforces a 500-character spoken pacing cap.",
-        "height": 340,
+        "content": "## 2. Check input\nSend invalid requests to the JSON error response.",
+        "height": 510,
         "width": 320,
         "color": 7
       },
@@ -51,7 +51,7 @@
     },
     {
       "parameters": {
-        "content": "## 3. Synthesize low-latency audio & reply\nCalls ElevenLabs Flash v2.5 with streaming latency optimization and returns binary `audio/mpeg` alongside diagnostic response headers.",
+        "content": "## 3. Generate and return an MP3\nFlash v2.5 generates one audio file. The response includes the intent and cleaned character count.",
         "height": 340,
         "width": 580,
         "color": 7
@@ -67,13 +67,13 @@
     },
     {
       "parameters": {
-        "content": "## Required API key & Dec-31 safe voice IDs\nSet `ELEVENLABS_API_KEY` before testing. Default voice is **Joseph** (`8fcyCHOzlKDlxh1InJSf`, paid Voice Library). For ElevenLabs official Infinity baseline, set `ELEVENLABS_VOICE_ID=l7kNoIfnJKPg7779LI2t` (**Eddie**, replaces retiring Eric; paid plan required for Voice Library API calls).",
+        "content": "## Choose a voice\nJoseph (8fcyCHOzlKDlxh1InJSf) is the example. To use Eddie (Infinity), change voice_id to l7kNoIfnJKPg7779LI2t. Both require paid API access.",
         "height": 170,
         "width": 440,
         "color": 3
       },
       "id": "b2c3d4e5-2001-4000-8000-000000000014",
-      "name": "Warning — API Key & Infinity Baseline",
+      "name": "Voice selection",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
@@ -92,11 +92,12 @@
       "id": "b2c3d4e5-2001-4000-8000-000000000001",
       "name": "Receive Support Webhook",
       "type": "n8n-nodes-base.webhook",
-      "typeVersion": 2,
+      "typeVersion": 2.2,
       "position": [
         300,
         310
-      ]
+      ],
+      "webhookId": "9e818664-b36f-47d3-8aa6-f2332fd53410"
     },
     {
       "parameters": {
@@ -109,7 +110,7 @@
           "conditions": [
             {
               "id": "valid-payload-check",
-              "leftValue": "={{ Boolean(($json.body?.intent || $json.body?.text || $json.intent || $json.text || '').toString().trim()) }}",
+              "leftValue": "={{ $json.valid }}",
               "rightValue": true,
               "operator": {
                 "type": "boolean",
@@ -126,14 +127,14 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2,
       "position": [
-        560,
+        980,
         310
       ]
     },
     {
       "parameters": {
         "respondWith": "json",
-        "responseBody": "={{ JSON.stringify({ ok: false, error: 'Provide either intent (billing, appointment, technical, escalation, general) or a non-empty text field.' }) }}",
+        "responseBody": "{\"ok\":false,\"error\":\"Send a supported intent or 1 to 500 characters of text. Only intent and text are accepted.\"}",
         "options": {
           "responseCode": 400
         }
@@ -143,41 +144,33 @@
       "type": "n8n-nodes-base.respondToWebhook",
       "typeVersion": 1.1,
       "position": [
-        560,
-        490
+        980,
+        500
       ]
     },
     {
       "parameters": {
-        "jsCode": "const body = $input.first().json.body || $input.first().json || {};\nconst callerName = String(body.caller_name || '').trim();\nconst greeting = callerName ? `Hi ${callerName}, ` : 'Hi, ';\nconst intent = String(body.intent || 'general').toLowerCase().trim();\n\nconst templates = {\n  billing: `${greeting}I pulled up your billing account and can resend your latest invoice or update your payment method right now.`,\n  appointment: `${greeting}thanks for calling. I can get you booked into our next open slot—what day and time works best for you?`,\n  technical: `${greeting}I see your support ticket is open. Let me walk you through the quickest fix step by step.`,\n  escalation: `${greeting}I am transferring your call notes straight to our senior specialist so you will not have to repeat anything.`,\n  general: `${greeting}thanks for reaching customer support. How can I help you today?`,\n};\n\n// Strip Markdown formatting so LLM responses sound natural over 8kHz telephony\nconst custom = body.text\n  ? String(body.text).replace(/\\*\\*|__|`|\\[([^\\]]+)\\]\\([^)]+\\)/g, '$1').replace(/\\s+/g, ' ').trim()\n  : '';\nconst spokenText = (custom || templates[intent] || templates.general).slice(0, 500);\nconst voiceId = String(body.voice_id || $env.ELEVENLABS_VOICE_ID || '8fcyCHOzlKDlxh1InJSf').trim();\n\nreturn [{\n  json: {\n    intent,\n    reply_text: spokenText,\n    char_count: spokenText.length,\n    voice_id: voiceId,\n    model_id: 'eleven_flash_v2_5',\n  }\n}];"
+        "jsCode": "const voice_id = '8fcyCHOzlKDlxh1InJSf';\nconst replies = {\n  general: 'Thanks for calling. What can we help you with today?',\n  billing: 'Is your question about a charge, a refund, or a payment method?',\n  appointment: 'Would you like to make, change, or cancel an appointment?',\n  technical: 'What were you trying to do when the problem started?',\n  escalation: 'What would you like the support team to help with?'\n};\nconst invalid = [{json:{valid:false}}];\nconst body = $input.first().json.body;\nif (!body || typeof body !== 'object' || Array.isArray(body)) return invalid;\nif (Object.keys(body).some(k=>!['intent','text'].includes(k))) return invalid;\nif (body.intent !== undefined && typeof body.intent !== 'string') return invalid;\nconst intent = body.intent === undefined ? 'general' : body.intent.trim().toLowerCase();\nif (!Object.hasOwn(replies,intent)) return invalid;\nif (body.text === undefined && body.intent === undefined) return invalid;\nconst source = body.text === undefined ? replies[intent] : body.text;\nif (typeof source !== 'string' || source.length > 500) return invalid;\nconst reply_text = source.replace(/\\[([^\\]]*)\\]\\([^)]*\\)/g,'$1')\n  .replace(/https?:\\/\\/\\S+|<[^>]*>|[*_#~\\x60]/gi,' ')\n  .replace(/[\\s\\x00-\\x1f]+/g,' ').trim();\nif (!/[\\p{L}\\p{N}]/u.test(reply_text)) return invalid;\nreturn [{json:{valid:true,intent,reply_text,char_count:reply_text.length,voice_id,model_id:'eleven_flash_v2_5'}}];"
       },
       "id": "b2c3d4e5-2001-4000-8000-000000000002",
       "name": "Route Intent & Sanitize Telephony Text",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        980,
+        560,
         310
       ]
     },
     {
       "parameters": {
         "method": "POST",
-        "url": "=https://api.elevenlabs.io/v1/text-to-speech/{{ $json.voice_id }}?optimize_streaming_latency=3&output_format=mp3_44100_128",
+        "url": "=https://api.elevenlabs.io/v1/text-to-speech/{{ $json.voice_id }}?output_format=mp3_44100_128",
         "sendHeaders": true,
         "headerParameters": {
           "parameters": [
             {
-              "name": "xi-api-key",
-              "value": "={{ $env.ELEVENLABS_API_KEY }}"
-            },
-            {
               "name": "Accept",
               "value": "audio/mpeg"
-            },
-            {
-              "name": "Content-Type",
-              "value": "application/json"
             }
           ]
         },
@@ -190,8 +183,11 @@
               "responseFormat": "file",
               "outputPropertyName": "data"
             }
-          }
-        }
+          },
+          "timeout": 30000
+        },
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth"
       },
       "id": "b2c3d4e5-2001-4000-8000-000000000003",
       "name": "Generate Flash v2.5 Voice (ElevenLabs)",
@@ -216,11 +212,11 @@
               },
               {
                 "name": "X-Support-Intent",
-                "value": "={{ $('Route Intent & Sanitize Telephony Text').item.json.intent }}"
+                "value": "={{ $(\"Route Intent & Sanitize Telephony Text\").first().json.intent }}"
               },
               {
                 "name": "X-Char-Count",
-                "value": "={{ $('Route Intent & Sanitize Telephony Text').item.json.char_count }}"
+                "value": "={{ String($(\"Route Intent & Sanitize Telephony Text\").first().json.char_count) }}"
               }
             ]
           }
@@ -241,6 +237,17 @@
       "main": [
         [
           {
+            "node": "Route Intent & Sanitize Telephony Text",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Route Intent & Sanitize Telephony Text": {
+      "main": [
+        [
+          {
             "node": "Check Payload Present",
             "type": "main",
             "index": 0
@@ -252,7 +259,7 @@
       "main": [
         [
           {
-            "node": "Route Intent & Sanitize Telephony Text",
+            "node": "Generate Flash v2.5 Voice (ElevenLabs)",
             "type": "main",
             "index": 0
           }
@@ -260,17 +267,6 @@
         [
           {
             "node": "Return 400 Invalid Payload",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Route Intent & Sanitize Telephony Text": {
-      "main": [
-        [
-          {
-            "node": "Generate Flash v2.5 Voice (ElevenLabs)",
             "type": "main",
             "index": 0
           }
@@ -292,20 +288,5 @@
   "active": false,
   "settings": {
     "executionOrder": "v1"
-  },
-  "meta": {
-    "templateCredsSetupCompleted": false,
-    "source": "https://aivoicedb.com/templates"
-  },
-  "tags": [
-    {
-      "name": "elevenlabs"
-    },
-    {
-      "name": "customer-support"
-    },
-    {
-      "name": "voice-agent"
-    }
-  ]
+  }
 }
