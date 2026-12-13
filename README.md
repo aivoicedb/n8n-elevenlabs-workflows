@@ -6,6 +6,12 @@ Voice Library API calls require a paid ElevenLabs plan, including for Infinity v
 
 Choose a workflow below. The migration agent checks voice IDs and estimates duration. Speech workflows can generate audio with your account.
 
+## Try a voice ID audit
+
+Import [voice audit template #24652 from n8n](https://n8n.io/workflows/24652) and select the same OpenAI credential for both chat models. OpenAI API charges may apply.
+
+In private workflow chat, try `Audit voice ID nPczCjzI2devNBz1zQrb.` This example uses only a public voice ID. Keep credentials and customer data out of chat. See the [n8n voice audit guide](https://aivoicedb.com/platforms/n8n#voice-audit) for setup and results.
+
 ## Included Workflows
 
 | File | Use Case | Model | Featured Voice Library Pick | Infinity alternative |
