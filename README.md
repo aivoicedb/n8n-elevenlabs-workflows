@@ -6,18 +6,53 @@ Voice Library API calls require a paid ElevenLabs plan, including for Infinity v
 
 Choose a workflow below. The migration agent checks voice IDs and estimates duration. Speech workflows can generate audio with your account.
 
+## Example migration report
+
+Offline scan of the sample below with [Action v1.1.0](https://github.com/aivoicedb/dec31-audit-action/releases/tag/v1.1.0). Both Default IDs retire December 31, 2026. These are example findings, separate from the published workflows.
+
+| Sample file and line | Retiring voice | Official Infinity replacement |
+| --- | --- | --- |
+| `workflow-example.json:2` | Brian · `nPczCjzI2devNBz1zQrb` | [Audition Sawyer](https://aivoicedb.com/replace/brian?src=readme-report) · `8dEUmyPMdDdK91vboYih` |
+| `workflow-example.json:3` | Sarah · `EXAVITQu4vr4xnSDxMaL` | [Audition Talia](https://aivoicedb.com/replace/sarah?src=readme-report) · `OZ0L6eISlOejga3XjDFt` |
+
+[Scan your own exports locally](https://aivoicedb.com/tools/agency-audit?src=readme-report) · [Connect a coding assistant](https://aivoicedb.com/mcp#install)
+
+<details>
+<summary>Copy the sample and guarded n8n patch</summary>
+
+Save each example as a local JSON file for scanning only. No credentials are needed. Do not run these fixtures against a provider.
+
+`workflow-example.json`
+
+```json
+{"nodes":[
+  {"type":"n8n-nodes-base.httpRequest","parameters":{"method":"POST","url":"https://api.elevenlabs.io/v1/text-to-speech/nPczCjzI2devNBz1zQrb"}},
+  {"type":"n8n-nodes-base.httpRequest","parameters":{"method":"POST","url":"https://api.elevenlabs.io/v1/text-to-speech/EXAVITQu4vr4xnSDxMaL"}}
+]}
+```
+
+Apply this RFC 6902 JSON Patch to a copy of `workflow-example.json`. It changes only Brian’s HTTP Request URL. Review Sarah separately. Stop if a test fails.
+
+```json
+[
+  {"op":"test","path":"/nodes/0/type","value":"n8n-nodes-base.httpRequest"},
+  {"op":"test","path":"/nodes/0/parameters/method","value":"POST"},
+  {"op":"test","path":"/nodes/0/parameters/url","value":"https://api.elevenlabs.io/v1/text-to-speech/nPczCjzI2devNBz1zQrb"},
+  {"op":"replace","path":"/nodes/0/parameters/url","value":"https://api.elevenlabs.io/v1/text-to-speech/8dEUmyPMdDdK91vboYih"}
+]
+```
+
+Confirm access before deploying. Voice Library API use requires a paid ElevenLabs plan. Review expressions manually.
+
+</details>
+
 ## Rehearse the December 31, 2026 migration
 
 Check ElevenLabs Default voice IDs in your n8n exports before the cutoff. Match the IDs exactly, including letter case.
 
-| Retiring Default voice | Official Infinity replacement |
-| --- | --- |
-| Brian (`nPczCjzI2devNBz1zQrb`) | Sawyer (`8dEUmyPMdDdK91vboYih`) |
-| Sarah (`EXAVITQu4vr4xnSDxMaL`) | Talia (`OZ0L6eISlOejga3XjDFt`) |
-
 Import the [Dec 31 migration lab](workflows/dec31-migration-lab.json) into n8n, leave it inactive, and choose **Execute workflow**. It runs offline against built-in public fixtures for Brian, Sarah, an already migrated ID, and a manual-review case. Review the guarded URL change previews for HTTP Request nodes. The lab uses no credentials, makes no provider calls, and leaves your workflows unchanged. Check the fixtures locally with `node --test tests/dec31.test.mjs` from the repository root.
 
-For your own exports, keep files, credentials, and customer data local. Use the [agency bulk auditor](https://aivoicedb.com/tools/agency-audit) to scan in your browser. Send only public IDs and node indexes to the [public planner](https://aivoicedb.com/api/voice-plan) or the [MCP planner](https://aivoicedb.com/mcp#voice-plan). Review exact matches against a copy of the export. Leave expressions, legacy IDs, and unrecognized values for manual review. Verify voice access in the target account. For callback workflows, see the [offline 8 kHz speech recognition benchmark](https://aivoicedb.com/benchmarks/telephony).
+Keep credentials and customer data local. Send only public IDs and node indexes to the [public planner](https://aivoicedb.com/api/voice-plan) or the [MCP planner](https://aivoicedb.com/mcp#voice-plan). Review exact matches against a copy of the export. Leave expressions, legacy IDs, and unrecognized values for manual review. Verify voice access in the target account. For callback workflows, see the [offline 8 kHz speech recognition benchmark](https://aivoicedb.com/benchmarks/telephony).
 
 ## Try a voice ID audit
 
