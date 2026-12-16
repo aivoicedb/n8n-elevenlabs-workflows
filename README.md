@@ -45,6 +45,20 @@ Both workflows use ElevenLabs Flash v2.5. On the HTTP Request node, select an n8
 
 Set the RSS node URL to a feed whose headlines you have permission to use. Run the workflow manually to turn up to three unique headlines into an MP3. There is no automatic schedule.
 
+## Plan a voice migration
+
+[Download the manual n8n example](workflows/n8n-public-voice-plan.json), import it, and run it manually. It sends a fixed public voice ID and node index to the AIVoiceDB planner and displays proposed changes. It uses no credentials, generates no speech, and leaves your workflows unchanged.
+
+Use the [agency bulk auditor](https://aivoicedb.com/tools/agency-audit) to find retiring IDs in local workflow exports. For an n8n HTTP Request node that uses a retiring ID in its ElevenLabs URL, send a read-only `POST` to `https://aivoicedb.com/api/voice-plan` with `Content-Type: application/json`. This example uses node index zero. Set `node_index` to the position of the matching HTTP Request node in your export.
+
+```json
+{"platform":"n8n","source_id":"nPczCjzI2devNBz1zQrb","node_index":0}
+```
+
+You can pass the same JSON to `plan_voice_integration` via [AIVoiceDB MCP](https://aivoicedb.com/mcp). Send only public IDs and node positions. Keep workflow exports local.
+
+If a candidate is returned, review `candidates[0].config` for the proposed settings. When the planner matches a retiring ID and returns `candidates[0].patch`, review the RFC 6902 operations against a local copy of the export before applying them. The planner leaves the workflow unchanged. The patch targets the local JSON document. Use the provider's documented body for API requests.
+
 ## Tools
 
 - [Compare speaking rates and open official preview links](https://aivoicedb.com/voices)

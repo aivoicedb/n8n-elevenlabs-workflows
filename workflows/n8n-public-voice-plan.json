@@ -1,0 +1,54 @@
+{
+  "name": "Preview an ElevenLabs voice ID migration with AIVoiceDB",
+  "nodes": [
+    {
+      "id": "9eca4082-e126-4dc8-9ac0-a2593e574cd4",
+      "name": "Run public example",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "387b0212-b15c-4a84-aa74-58cffe64644e",
+      "name": "Preview voice plan",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        300,
+        0
+      ],
+      "notes": "Sends a public example ID to AIVoiceDB. No audio or changes. The index refers to a separate workflow export. Review each test operation before applying a patch locally.",
+      "notesInFlow": true,
+      "parameters": {
+        "method": "POST",
+        "url": "https://aivoicedb.com/api/voice-plan",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\"platform\":\"n8n\",\"source_id\":\"nPczCjzI2devNBz1zQrb\",\"node_index\":0}",
+        "options": {}
+      }
+    }
+  ],
+  "connections": {
+    "Run public example": {
+      "main": [
+        [
+          {
+            "node": "Preview voice plan",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {}
+}
