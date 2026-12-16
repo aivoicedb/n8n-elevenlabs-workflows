@@ -72,6 +72,14 @@ You can pass the same JSON to `plan_voice_integration` via [AIVoiceDB MCP](https
 
 If a candidate is returned, review `candidates[0].config` for the proposed settings. When the planner matches a retiring ID and returns `candidates[0].patch`, review the RFC 6902 operations against a local copy of the export before applying them. The planner leaves the workflow unchanged. The patch targets the local JSON document. Use the provider's documented body for API requests.
 
+## Audit voice IDs in GitHub Actions
+
+In a GitHub fork with Actions enabled, open **Actions → Audit ElevenLabs voice IDs → Run workflow**. It also runs on pushes to `main` and on pull requests. Cloning locally does not start CI.
+
+The workflow pins [AIVoiceDB v1.1.0](https://github.com/aivoicedb/dec31-audit-action/releases/tag/v1.1.0) and checks JSON exports in `workflows/`, `kits/` and `gohighlevel/`. It skips the migration lab and masks specific historical examples in the runner copy. The scan runs offline without an ElevenLabs key.
+
+Open the run summary for counts and audition links. A match fails the check. Download **voice-migration** under **Artifacts** within one day for Markdown, HTML and JSON with relative paths and line numbers. Review dynamic IDs separately.
+
 ## Tools
 
 - [Compare speaking rates and open official preview links](https://aivoicedb.com/voices)

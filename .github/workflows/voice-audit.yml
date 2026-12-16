@@ -1,0 +1,70 @@
+name: Audit ElevenLabs voice IDs
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  voice-audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /workflows/**/*.json
+            /kits/**/*.json
+            /gohighlevel/**/*.json
+            !/workflows/dec31-migration-lab.json
+      - name: Ignore historical references in examples, keeping original line numbers
+        shell: python -I {0}
+        run: |
+          import json
+          import re
+          from pathlib import Path
+
+          # Only edit this ephemeral checkout. Never suppress an ID by value alone.
+          examples = {
+              "gohighlevel/ghl-dec31-safe-receptionist.json": [
+                  '"replaces_retiring_default": "Eric (cjVigY5qzO86Huf0OWal)"',
+                  '"replaces_retiring_default": "Bill (pqHfZKP75CvOlQylNhV4)"',
+              ],
+              "workflows/n8n-comedy-trivia-nathan.json": ["replaces retiring Harry `SOYHLrjzK2X1ezoPC6cr`"],
+              "workflows/n8n-shorts-tim-hook.json": ["replaces retiring Liam `TX3LPaxmHKxFdv7VOQHJ`"],
+              "workflows/n8n-elevenlabs-voice-migration-casting-agent.json": [
+                  "Audit ElevenLabs voice ID nPczCjzI2devNBz1zQrb.",
+                  "Audit voice ID nPczCjzI2devNBz1zQrb before Dec 31",
+                  "voiceIds: ['nPczCjzI2devNBz1zQrb']",
+              ],
+              "workflows/n8n-public-voice-plan.json": [r'\"source_id\":\"nPczCjzI2devNBz1zQrb\"'],
+          }
+          for folder in ("workflows", "kits", "gohighlevel"):
+              for path in Path(folder).rglob("*.json"):
+                  if path.is_symlink():
+                      raise ValueError(f"Expected a regular export: {path}")
+                  text = path.read_text(encoding="utf-8")
+                  json.loads(text)
+                  for fragment in examples.get(path.as_posix(), []):
+                      masked = re.sub(r"[A-Za-z0-9]{20}", "_" * 20, fragment)
+                      text = text.replace(fragment, masked, 1)
+                  path.write_text(text, encoding="utf-8")
+      - name: Check for retiring and legacy IDs
+        id: audit
+        uses: aivoicedb/dec31-audit-action@36af61b862589372c9080c8198fe6fb33684e921 # v1.1.0
+        with:
+          path: .
+          report: all
+      - name: Save migration reports even when IDs need review
+        if: ${{ !cancelled() && steps.audit.outputs.report-path != '' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: voice-migration
+          path: ${{ steps.audit.outputs.report-path }}
+          if-no-files-found: error
+          retention-days: 1
