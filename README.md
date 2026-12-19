@@ -1,6 +1,6 @@
 # AIVoiceDB workflows for n8n and GoHighLevel
 
-> AIVoiceDB is an independent ElevenLabs affiliate. We may earn a commission on referrals and receive rewards when you use our voices.
+> We create and promote some listed voices and may earn rewards from their use.
 
 Voice Library API calls require a paid ElevenLabs plan, including for Infinity voices. Public voice IDs identify voices. API calls use your credentials and may incur charges.
 
@@ -14,6 +14,16 @@ Offline scan of the sample below with [Action v1.1.0](https://github.com/aivoice
 | --- | --- | --- |
 | `workflow-example.json:2` | Brian · `nPczCjzI2devNBz1zQrb` | [Audition Sawyer](https://aivoicedb.com/replace/brian?src=readme-report) · `8dEUmyPMdDdK91vboYih` |
 | `workflow-example.json:3` | Sarah · `EXAVITQu4vr4xnSDxMaL` | [Audition Talia](https://aivoicedb.com/replace/sarah?src=readme-report) · `OZ0L6eISlOejga3XjDFt` |
+
+### Check your export before deployment
+
+Save the `workflow-example.json` sample below or use your own export. Run with Node.js 18 or newer.
+
+```sh
+npx aivoicedb-audit@1.2.0 workflow-example.json --report html --output ../voice-review.html
+```
+
+Open `../voice-review.html` to see matching lines, preview replacement voices and review deployment examples. Exit code `1` means the scan found a match. Use a fresh output filename each time. npm may download the package. Scanning stays local and needs no API key.
 
 [Scan your own exports locally](https://aivoicedb.com/tools/agency-audit?src=readme-report) · [Connect a coding assistant](https://aivoicedb.com/mcp#install)
 
@@ -126,4 +136,4 @@ Open the run summary for counts and audition links. A match fails the check. Dow
 
 [MIT](LICENSE) applies to the templates.
 
-ElevenLabs and the ElevenLabs logo are registered trademarks or trademarks of ElevenLabs, Inc. Used with permission. AIVoiceDB is not sponsored by, endorsed by, or affiliated with ElevenLabs except as an independent participant in the ElevenLabs Creator Affiliate Program.
+ElevenLabs is a trademark of ElevenLabs, Inc. This independent project is neither sponsored nor endorsed by ElevenLabs.
