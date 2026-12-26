@@ -290,7 +290,7 @@
         },
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({ text: $json.script, model_id: $json.model_id, voice_settings: { stability: 0.42, similarity_boost: 0.8, style: 0.35, use_speaker_boost: true } }) }}",
+        "jsonBody": "={{ JSON.stringify({ text: $json.script, model_id: $json.model_id, voice_settings: { stability: 0.42, similarity_boost: 0.8, use_speaker_boost: true } }) }}",
         "options": {
           "response": {
             "response": {

@@ -1,5 +1,5 @@
 {
-  "kit": "AIVoiceDB — Viral Shorts, TikTok & Reels Audio + WPM Pacing Kit (Dec-31 Safe)",
+  "kit": "AIVoiceDB: Viral Shorts, TikTok & Reels Audio + WPM Pacing Kit (Dec-31 Safe)",
   "version": "1.0.0",
   "source": "https://aivoicedb.com/templates#viral-shorts-audio-kit",
   "wpmCalculator": "https://aivoicedb.com/tools/wpm-calculator",
@@ -12,9 +12,7 @@
       "model_id": "eleven_v4",
       "voice_settings": {
         "stability": 0.42,
-        "similarity_boost": 0.8,
-        "style": 0.35,
-        "speed": 1.0
+        "similarity_boost": 0.8
       },
       "word_count_targets": {
         "15s": 54,
@@ -36,9 +34,7 @@
       "model_id": "eleven_v4",
       "voice_settings": {
         "stability": 0.5,
-        "similarity_boost": 0.78,
-        "style": 0.25,
-        "speed": 1.0
+        "similarity_boost": 0.78
       },
       "word_count_targets": {
         "15s": 51,
@@ -61,8 +57,7 @@
       "voice_settings": {
         "stability": 0.35,
         "similarity_boost": 0.78,
-        "style": 0.45,
-        "speed": 1.0
+        "style": 0.45
       },
       "word_count_targets": {
         "15s": 42,
@@ -79,7 +74,7 @@
   ],
   "editor_audio_chain": {
     "target_loudness_lufs": -14,
-    "true_peak_dbtp": -1.0,
+    "true_peak_dbtp": -1,
     "music_bed_ducking_db": -22,
     "capcut_quick_settings": [
       "Enable Normalize Loudness (-14 LUFS) on the voiceover track",
