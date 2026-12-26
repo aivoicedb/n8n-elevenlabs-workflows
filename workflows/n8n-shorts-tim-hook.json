@@ -1,5 +1,5 @@
 {
-  "name": "AIVoiceDB — YouTube Shorts & TikTok Hook TTS Factory (WPM Guard + Tim Hook)",
+  "name": "AIVoiceDB: YouTube Shorts & TikTok Hook TTS Factory (WPM Guard + Tim Hook)",
   "nodes": [
     {
       "parameters": {
@@ -10,7 +10,7 @@
         "authentication": "headerAuth"
       },
       "id": "a1b2c3d4-1001-4000-8000-000000000001",
-      "name": "Webhook — Shorts Script Input",
+      "name": "Webhook: Shorts Script Input",
       "type": "n8n-nodes-base.webhook",
       "typeVersion": 2,
       "position": [
@@ -86,7 +86,7 @@
         },
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({ text: $json.script, model_id: $json.model_id, voice_settings: { stability: 0.42, similarity_boost: 0.8, use_speaker_boost: true } }) }}",
+        "jsonBody": "={{ JSON.stringify({ text: $json.script, model_id: $json.model_id, voice_settings: { stability: 0.42, similarity_boost: 0.8 } }) }}",
         "options": {
           "response": {
             "response": {
@@ -97,7 +97,7 @@
         }
       },
       "id": "a1b2c3d4-1001-4000-8000-000000000004",
-      "name": "ElevenLabs v4 TTS — Tim Hook",
+      "name": "ElevenLabs v4 TTS: Tim Hook",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
@@ -147,7 +147,7 @@
         }
       },
       "id": "a1b2c3d4-1001-4000-8000-000000000006",
-      "name": "Respond 400 — Over WPM Budget",
+      "name": "Respond 400: Over WPM Budget",
       "type": "n8n-nodes-base.respondToWebhook",
       "typeVersion": 1.1,
       "position": [
@@ -157,7 +157,7 @@
     },
     {
       "parameters": {
-        "content": "## YouTube Shorts / TikTok TTS Factory (Dec-31 Safe)\n\nBefore activating, assign a Header Auth credential to the webhook. Use a fresh random token in X-Workflow-Token and configure the caller to send it. Never use a provider API key as this token.\n1. Set `ELEVENLABS_API_KEY` in n8n environment variables (or replace the `xi-api-key` header with an n8n Header Auth credential).\n2. POST `{ \"script\": \"Your hook...\", \"max_seconds\": 58 }` to `/webhook/shorts-tts`.\n3. The pacing guard prevents accidentally burning ElevenLabs characters on scripts longer than 58s at 215 WPM.\n\n**Voice IDs (Zero Retiring Defaults):**\n- **Curated Voice Library Pick:** Tim Hook (`apOzcbHULxCnvWfHPd41`, 215 WPM HQ)\n- **Official ElevenLabs Infinity (∞) Baseline:** Lawrence (`ktkP7Nsj67dw2zcplQYt`, replaces retiring Liam `TX3LPaxmHKxFdv7VOQHJ`) — set `ELEVENLABS_VOICE_ID=ktkP7Nsj67dw2zcplQYt`\n- **Audition & WPM Calculator:** https://aivoicedb.com/voices/tim-hook",
+        "content": "## YouTube Shorts / TikTok TTS Factory (Dec-31 Safe)\n\nBefore activating, assign a Header Auth credential to the webhook. Use a fresh random token in X-Workflow-Token and configure the caller to send it. Never use a provider API key as this token.\n1. Set `ELEVENLABS_API_KEY` in n8n environment variables (or replace the `xi-api-key` header with an n8n Header Auth credential).\n2. POST `{ \"script\": \"Your hook...\", \"max_seconds\": 58 }` to `/webhook/shorts-tts`.\n3. The pacing guard prevents accidentally burning ElevenLabs characters on scripts longer than 58s at 215 WPM.\n\n**Voice IDs (Zero Retiring Defaults):**\n- **Curated Voice Library Pick:** Tim Hook (`apOzcbHULxCnvWfHPd41`, 215 WPM HQ)\n- **Official ElevenLabs Infinity (∞) Baseline:** Lawrence (`ktkP7Nsj67dw2zcplQYt`, replaces retiring Liam `TX3LPaxmHKxFdv7VOQHJ`). Set `ELEVENLABS_VOICE_ID=ktkP7Nsj67dw2zcplQYt`\n- **Audition & WPM Calculator:** https://aivoicedb.com/voices/tim-hook",
         "height": 420,
         "width": 540
       },
@@ -172,7 +172,7 @@
     }
   ],
   "connections": {
-    "Webhook — Shorts Script Input": {
+    "Webhook: Shorts Script Input": {
       "main": [
         [
           {
@@ -198,21 +198,21 @@
       "main": [
         [
           {
-            "node": "ElevenLabs v4 TTS — Tim Hook",
+            "node": "ElevenLabs v4 TTS: Tim Hook",
             "type": "main",
             "index": 0
           }
         ],
         [
           {
-            "node": "Respond 400 — Over WPM Budget",
+            "node": "Respond 400: Over WPM Budget",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "ElevenLabs v4 TTS — Tim Hook": {
+    "ElevenLabs v4 TTS: Tim Hook": {
       "main": [
         [
           {

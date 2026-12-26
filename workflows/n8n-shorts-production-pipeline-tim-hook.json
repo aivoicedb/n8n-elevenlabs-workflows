@@ -25,7 +25,7 @@
         "color": 7
       },
       "id": "e1000001-5000-4000-8000-000000000002",
-      "name": "Section — Queue Intake",
+      "name": "Section: Queue Intake",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
@@ -41,7 +41,7 @@
         "color": 7
       },
       "id": "e1000001-5000-4000-8000-000000000003",
-      "name": "Section — Script & Pacing Guard",
+      "name": "Section: Script & Pacing Guard",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
@@ -57,7 +57,7 @@
         "color": 7
       },
       "id": "e1000001-5000-4000-8000-000000000004",
-      "name": "Section — Voiceover & Delivery",
+      "name": "Section: Voiceover & Delivery",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
@@ -73,7 +73,7 @@
         "color": 7
       },
       "id": "e1000001-5000-4000-8000-000000000005",
-      "name": "Section — Oversized Guardrail",
+      "name": "Section: Oversized Guardrail",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
@@ -83,13 +83,13 @@
     },
     {
       "parameters": {
-        "content": "## ElevenLabs Auth & Dec-31 Safe Voice IDs\nUse a **Header Auth** credential (`xi-api-key`) on the ElevenLabs HTTP Request node—never hardcode API keys.\n- **Default paid Voice Library voice:** **Tim Hook** (`apOzcbHULxCnvWfHPd41`, measured 215 WPM).\n- **Official ElevenLabs Infinity baseline (Dec 31, 2026 safe; paid plan required for API):** swap `elevenlabs_voice_id` in **Set Voice & Pacing Config** to `ktkP7Nsj67dw2zcplQYt` (**Lawrence** Infinity, replaces retiring premade Liam).",
+        "content": "## ElevenLabs Auth & Dec-31 Safe Voice IDs\nUse a **Header Auth** credential (`xi-api-key`) on the ElevenLabs HTTP Request node. Never hardcode API keys.\n- **Default paid Voice Library voice:** **Tim Hook** (`apOzcbHULxCnvWfHPd41`, measured 215 WPM).\n- **Official ElevenLabs Infinity baseline (Dec 31, 2026 safe; paid plan required for API):** swap `elevenlabs_voice_id` in **Set Voice & Pacing Config** to `ktkP7Nsj67dw2zcplQYt` (**Lawrence** Infinity, replaces retiring premade Liam).",
         "height": 220,
         "width": 820,
         "color": 3
       },
       "id": "e1000001-5000-4000-8000-000000000006",
-      "name": "Warning — Credentials & Infinity Baseline",
+      "name": "Warning: Credentials & Infinity Baseline",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
@@ -201,7 +201,7 @@
         "messages": {
           "values": [
             {
-              "content": "Write a crisp, high-retention 40-to-50-second YouTube Shorts voiceover script (130-185 words). Return plain spoken English only—no stage directions, brackets, emojis, or Markdown.",
+              "content": "Write a crisp, high-retention 40-to-50-second YouTube Shorts voiceover script (130-185 words). Return plain spoken English only. No stage directions, brackets, emojis, or Markdown.",
               "role": "system"
             },
             {
@@ -290,7 +290,7 @@
         },
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({ text: $json.script, model_id: $json.model_id, voice_settings: { stability: 0.42, similarity_boost: 0.8, use_speaker_boost: true } }) }}",
+        "jsonBody": "={{ JSON.stringify({ text: $json.script, model_id: $json.model_id, voice_settings: { stability: 0.42, similarity_boost: 0.8 } }) }}",
         "options": {
           "response": {
             "response": {
@@ -434,11 +434,11 @@
           "value": "YOUR_SLACK_CHANNEL_ID",
           "mode": "id"
         },
-        "text": "={{ `⚠️ Shorts script needs trim before TTS render\\n• Topic: ${$('Check 215 WPM Pacing & Sanitize Script').item.json.topic}\\n• Words: ${$('Check 215 WPM Pacing & Sanitize Script').item.json.word_count} (~${$('Check 215 WPM Pacing & Sanitize Script').item.json.est_seconds}s @ ${$('Check 215 WPM Pacing & Sanitize Script').item.json.target_wpm} WPM; max ${$('Check 215 WPM Pacing & Sanitize Script').item.json.max_seconds}s)\\n• Action: Row marked Needs Trim in Google Sheets—shorten draft and reset Status to Ready.` }}",
+        "text": "={{ `⚠️ Shorts script needs trim before TTS render\\n• Topic: ${$('Check 215 WPM Pacing & Sanitize Script').item.json.topic}\\n• Words: ${$('Check 215 WPM Pacing & Sanitize Script').item.json.word_count} (~${$('Check 215 WPM Pacing & Sanitize Script').item.json.est_seconds}s @ ${$('Check 215 WPM Pacing & Sanitize Script').item.json.target_wpm} WPM; max ${$('Check 215 WPM Pacing & Sanitize Script').item.json.max_seconds}s)\\n• Action: Row marked Needs Trim in Google Sheets. Shorten draft and reset Status to Ready.` }}",
         "otherOptions": {}
       },
       "id": "e1000001-5000-4000-8000-000000000021",
-      "name": "Alert Editor — Trim Needed (Slack)",
+      "name": "Alert Editor: Trim Needed (Slack)",
       "type": "n8n-nodes-base.slack",
       "typeVersion": 2.2,
       "position": [
@@ -558,7 +558,7 @@
       "main": [
         [
           {
-            "node": "Alert Editor — Trim Needed (Slack)",
+            "node": "Alert Editor: Trim Needed (Slack)",
             "type": "main",
             "index": 0
           }
